@@ -4,6 +4,19 @@ Alle nennenswerten Änderungen an HAIGS. Die Versionen folgen
 [SemVer](https://semver.org/lang/de/); installiert wird aus den
 [GitHub-Releases](https://github.com/Chance-Konstruktion/ha-haigs/releases).
 
+## Unveröffentlicht
+
+### Neu
+- Sprachoption (#34): Die Attribute der update-Entities heißen weiter
+  deutsch (Voreinstellung); im Einrichtungsdialog und unter *Optionen →
+  Sprache* lässt sich English wählen (`source`, `published_at`, `category`,
+  `prereleases`, `error`). Bestehende Einträge bleiben unverändert.
+
+### Dokumentation
+- README: HAIGS ohne GitHub direkt von der eigenen GitLab-Instanz beziehen
+  und dort selbst aktualisieren; Hinweis, Repositories vor dem Umzug zu HAIGS
+  aus HACS zu entfernen.
+
 ## 0.6.8 — 2026-10-26
 
 ### Behoben

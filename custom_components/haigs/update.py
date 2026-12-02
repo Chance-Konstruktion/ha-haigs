@@ -27,7 +27,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .aktualisierer import HaigsAktualisierer, hole_aktualisierer
-from .const import DOMAIN
+from .const import ATTRIBUT_NAMEN, DOMAIN, STANDARD_SPRACHE, sprache_von
 from .core.aktualisierungen import Fund
 from .core.zielpfade import ist_flach
 from .installation import (
@@ -72,7 +72,7 @@ async def async_setup_entry(
     entities: dict[str, HaigsUpdateEntity] = {}
 
     def _anlegen(eintrag_obj: Eintrag) -> None:
-        entity = HaigsUpdateEntity(laufzeit, aktualisierer, eintrag_obj)
+        entity = HaigsUpdateEntity(laufzeit, aktualisierer, eintrag_obj, eintrag)
         entities[eintrag_obj.storage_key] = entity
         async_add_entities([entity])
 
@@ -112,7 +112,11 @@ class HaigsUpdateEntity(UpdateEntity):
         laufzeit: Laufzeit,
         aktualisierer: HaigsAktualisierer,
         eintrag: Eintrag,
+        config_eintrag: ConfigEntry | None = None,
     ) -> None:
+        # Issue #34: der Config-Eintrag traegt die Sprachoption; ohne ihn
+        # (aeltere Aufrufer, Tests) gilt Deutsch.
+        self._config_eintrag = config_eintrag
         self._forge = laufzeit.forge
         self._staende: Staende = laufzeit.staende
         self._eintraege = laufzeit.eintraege
@@ -230,7 +234,7 @@ class HaigsUpdateEntity(UpdateEntity):
         fund = self._fund
         if fund is None:
             return {}
-        return {
+        werte = {
             "quelle": fund.quelle,
             "tag": fund.tag,
             "veroeffentlicht_am": fund.veroeffentlicht_am,
@@ -240,6 +244,10 @@ class HaigsUpdateEntity(UpdateEntity):
             ).vorabversionen,
             "fehler": fund.fehler or "",
         }
+        ce = self._config_eintrag
+        sprache = sprache_von(ce.data, ce.options) if ce is not None else STANDARD_SPRACHE
+        namen = ATTRIBUT_NAMEN[sprache]
+        return {namen[schluessel]: wert for schluessel, wert in werte.items()}
 
     async def async_install(
         self, version: str | None = None, backup: bool = False

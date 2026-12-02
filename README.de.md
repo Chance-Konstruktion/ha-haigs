@@ -74,6 +74,25 @@ Oder von Hand:
    lassen.
 4. **HAIGS** erscheint in der Seitenleiste. Weitere Instanzen genauso.
 
+**Ohne GitHub:** HAIGS liegt auch auf seiner Heimat-Instanz,
+`https://gitlab.schanz.ipv64.net/chance-konstruktion/haigs` (öffentlich, kein
+Konto nötig). `haigs-vX.Y.Z.zip` aus den
+[Releases](https://gitlab.schanz.ipv64.net/chance-konstruktion/haigs/-/releases)
+ins Konfigurationsverzeichnis entpacken und neu starten. Damit HAIGS sich von
+dort selbst aktualisiert: die Instanz `gitlab.schanz.ipv64.net` in HAIGS
+anlegen, dann *Optionen → Custom Repository hinzufügen* →
+`https://gitlab.schanz.ipv64.net/chance-konstruktion/haigs`.
+
+**Ein Repository von HACS zu HAIGS umziehen:** zuerst aus HACS entfernen
+(HACS → Repository → ⋮ → *Entfernen*). Sonst prüft HACS es weiter und
+schreibt bei jedem Lauf `no manifest at custom_components/None` ins Log.
+
+**Sprache:** Die Attribute der update-Entities heißen standardmäßig deutsch
+(`quelle`, `veroeffentlicht_am`, `kategorie`, `vorabversionen`, `fehler`).
+Im Einrichtungsdialog oder unter *Optionen → Sprache* lässt sich *English*
+wählen; dann heißen sie `source`, `published_at`, `category`, `prereleases`,
+`error`.
+
 **Voraussetzungen:** Home Assistant 2025.2 oder neuer. Ein Token braucht es
 nur für private Repositories (`read_api` bei GitLab, Lese-Token bei
 Gitea/Forgejo).

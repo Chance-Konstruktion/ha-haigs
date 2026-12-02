@@ -95,6 +95,44 @@ def mock_eintrag() -> MockConfigEntry:
     )
 
 
+async def test_update_entity_englische_attribute(
+    hass: HomeAssistant, sitzung_einpflanzen, hass_storage
+) -> None:
+    """Issue #34: Sprache English nennt die Attribute englisch."""
+    speichern(
+        hass_storage,
+        [eintrag_daten()],
+        stand={STORAGE_KEY: {"installiert": "1.1.0", "vorabversionen": False}},
+    )
+    sitzung_einpflanzen(
+        [herzschlag(), stammdaten(), releases(release_objekt("v1.2.0", "Die Notizen"))]
+    )
+    mock = MockConfigEntry(
+        domain=DOMAIN,
+        title="gitlab.example.net",
+        data={CONF_HOST: "gitlab.example.net", CONF_TOKEN: ""},
+        options={"sprache": "en"},
+        unique_id="gitlab.example.net",
+    )
+    await richten(hass, mock)
+
+    attribute = zustand(hass, "update").attributes
+    assert attribute["source"] == "releases"
+    assert attribute["tag"] == "v1.2.0"
+    assert attribute["prereleases"] is False
+    assert attribute["error"] == ""
+    assert "published_at" in attribute
+    assert "category" in attribute
+    for deutsch in (
+        "quelle",
+        "veroeffentlicht_am",
+        "kategorie",
+        "vorabversionen",
+        "fehler",
+    ):
+        assert deutsch not in attribute
+
+
 def speichern(hass_storage, eintraege, stand=None) -> None:
     hass_storage[SCHLUESSEL] = {
         "version": 1,
@@ -135,6 +173,8 @@ async def test_update_entity_zeigt_beide_versionen(
     assert zustand_update.attributes["title"] == "foo/bar*lab"
     assert zustand_update.attributes["tag"] == "v1.2.0"
     assert zustand_update.attributes["quelle"] == "releases"
+    # Issue #34: ohne Sprachoption bleiben die Namen deutsch.
+    assert "source" not in zustand_update.attributes
 
     zustand_schalter = zustand(hass, "switch")
     assert zustand_schalter.state == "off"

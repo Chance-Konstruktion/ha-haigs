@@ -8,7 +8,8 @@
           "host": "Host of the instance",
           "provider": "Provider (auto = detect)",
           "token": "Access token with read permission (optional)",
-          "verify_ssl": "Verify TLS certificate"
+          "verify_ssl": "Verify TLS certificate",
+          "sprache": "Language of entity attributes"
         }
       },
       "reauth_confirm": {
@@ -44,7 +45,8 @@
           "entwickler": "Developer mode",
           "repository": "Add a custom repository",
           "eintraege": "Watched repositories",
-          "katalog": "Show official HACS repositories"
+          "katalog": "Show official HACS repositories",
+          "sprache": "Language"
         }
       },
       "abstand": {
@@ -87,6 +89,13 @@
         "description": "Instead of releases, HAIGS installs the latest state of each repository's default branch – every push is downloadable right away. Versions then look like main@1a2b3c4. Meant for testing your own work; switch it off again for daily use.",
         "data": {
           "entwicklermodus": "Load the default branch instead of releases"
+        }
+      },
+      "sprache": {
+        "title": "Language",
+        "description": "Language of the attribute names on HAIGS update entities. German is the default; English uses source, published_at, category, prereleases and error.",
+        "data": {
+          "sprache": "Language"
         }
       }
     },

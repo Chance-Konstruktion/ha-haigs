@@ -39,6 +39,47 @@ CONF_ABSTAND_MINUTEN = "abstand_minuten"
 #: Repositories dieser Instanz. Aus ist die Voreinstellung.
 CONF_ENTWICKLERMODUS = "entwicklermodus"
 
+#: Option "Sprache" (Issue #34): in welcher Sprache die Attribute der
+#: update-Entities heissen. Deutsch ist die Voreinstellung -- Eintraege
+#: ohne das Feld bleiben, wie sie waren. Die Oberflaechentexte folgen
+#: weiter der Sprache von Home Assistant (translations/).
+CONF_SPRACHE = "sprache"
+SPRACHE_DEUTSCH = "de"
+SPRACHE_ENGLISCH = "en"
+SPRACHEN = (SPRACHE_DEUTSCH, SPRACHE_ENGLISCH)
+STANDARD_SPRACHE = SPRACHE_DEUTSCH
+
+#: Attributnamen der update-Entity je Sprache. Der deutsche Satz ist
+#: das Original; der englische ist seine Uebersetzung Wort fuer Wort.
+ATTRIBUT_NAMEN: dict[str, dict[str, str]] = {
+    SPRACHE_DEUTSCH: {
+        "quelle": "quelle",
+        "tag": "tag",
+        "veroeffentlicht_am": "veroeffentlicht_am",
+        "kategorie": "kategorie",
+        "vorabversionen": "vorabversionen",
+        "fehler": "fehler",
+    },
+    SPRACHE_ENGLISCH: {
+        "quelle": "source",
+        "tag": "tag",
+        "veroeffentlicht_am": "published_at",
+        "kategorie": "category",
+        "vorabversionen": "prereleases",
+        "fehler": "error",
+    },
+}
+
+
+def sprache_von(daten: object, optionen: object) -> str:
+    """Die gewaehlte Sprache eines Eintrags: Optionen vor Daten, sonst Deutsch."""
+    for quelle in (optionen, daten):
+        wert = quelle.get(CONF_SPRACHE) if hasattr(quelle, "get") else None
+        if wert in SPRACHEN:
+            return str(wert)
+    return STANDARD_SPRACHE
+
+
 #: Standardabstand des Herzschlags -- ein halber Tag. GitLab bemerkt
 #: das nicht, Menschen bekommen Updates am gleichen Tag noch mit.
 STANDARD_ABSTAND_MINUTEN = 720
