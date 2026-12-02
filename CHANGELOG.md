@@ -4,7 +4,7 @@ Alle nennenswerten Änderungen an HAIGS. Die Versionen folgen
 [SemVer](https://semver.org/lang/de/); installiert wird aus den
 [GitHub-Releases](https://github.com/Chance-Konstruktion/ha-haigs/releases).
 
-## Unveröffentlicht
+## 0.7.0 — 2026-12-02
 
 ### Neu
 - Sprachoption (#34): Die Attribute der update-Entities heißen weiter
