@@ -8,7 +8,8 @@
           "host": "Host der Instanz",
           "provider": "Anbieter (auto = erkennen)",
           "token": "Zugangs-Token mit Leserecht (optional)",
-          "verify_ssl": "TLS-Zertifikat prüfen"
+          "verify_ssl": "TLS-Zertifikat prüfen",
+          "sprache": "Sprache der Entity-Attribute"
         }
       },
       "reauth_confirm": {
@@ -44,7 +45,8 @@
           "entwickler": "Entwicklermodus",
           "repository": "Custom Repository hinzufügen",
           "eintraege": "Beobachtete Repositories",
-          "katalog": "Offizielle HACS-Repos anzeigen"
+          "katalog": "Offizielle HACS-Repos anzeigen",
+          "sprache": "Sprache"
         }
       },
       "abstand": {
@@ -87,6 +89,13 @@
         "description": "Statt Releases lädt HAIGS den neuesten Stand des Standardzweigs jedes Repositorys – jeder Push ist sofort herunterladbar. Versionen heißen dann zum Beispiel main@1a2b3c4. Gedacht zum Testen eigener Arbeit; für den Alltag wieder ausschalten.",
         "data": {
           "entwicklermodus": "Standardzweig statt Releases laden"
+        }
+      },
+      "sprache": {
+        "title": "Sprache",
+        "description": "Sprache der Attributnamen an den update-Entities von HAIGS. Deutsch ist die Voreinstellung; English nennt sie source, published_at, category, prereleases und error.",
+        "data": {
+          "sprache": "Sprache"
         }
       }
     },

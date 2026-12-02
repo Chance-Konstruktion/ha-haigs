@@ -77,6 +77,25 @@ Or by hand:
 [releases page](https://github.com/Chance-Konstruktion/ha-haigs/releases) into
 your configuration directory, restart, continue with step 3.
 
+**Without GitHub:** HAIGS is also published on its home instance,
+`https://gitlab.schanz.ipv64.net/chance-konstruktion/haigs` (public, no
+account needed). Unpack `haigs-vX.Y.Z.zip` from its
+[releases](https://gitlab.schanz.ipv64.net/chance-konstruktion/haigs/-/releases)
+into your configuration directory and restart. To let HAIGS update itself
+from there: add the instance `gitlab.schanz.ipv64.net` in HAIGS, then
+*Options → Add a custom repository* →
+`https://gitlab.schanz.ipv64.net/chance-konstruktion/haigs`.
+
+**Moving a repository from HACS to HAIGS:** remove it from HACS first
+(HACS → the repository → ⋮ → *Remove*). Otherwise HACS keeps checking it and
+logs `no manifest at custom_components/None` on every run.
+
+**Language:** attribute names on HAIGS update entities are German by
+default (`quelle`, `veroeffentlicht_am`, `kategorie`, `vorabversionen`,
+`fehler`). Choose *English* in the setup dialog or under *Options →
+Language* to get `source`, `published_at`, `category`, `prereleases`,
+`error`.
+
 **Requirements:** Home Assistant 2025.2 or newer. A token is only needed for
 private repositories (`read_api` on GitLab, a read-only token on
 Gitea/Forgejo).

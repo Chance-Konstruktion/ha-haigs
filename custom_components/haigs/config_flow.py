@@ -50,12 +50,17 @@ from .const import (
     CONF_KATALOG,
     CONF_PROVIDER,
     CONF_SCHEMA,
+    CONF_SPRACHE,
     CONF_TOKEN,
     CONF_VERIFY_SSL,
     DOMAIN,
+    SPRACHE_DEUTSCH,
+    SPRACHE_ENGLISCH,
     STANDARD_ABSTAND_MINUTEN,
+    STANDARD_SPRACHE,
     host_normalisieren,
     schema_aus_eingabe,
+    sprache_von,
     token_host_mit_schema,
 )
 from .core.forge import ForgeFehler, NichtGefunden, RepositoryInfo
@@ -161,6 +166,7 @@ class HaigsFluss(config_entries.ConfigFlow, domain=DOMAIN):
             token = (benutzereingabe.get(CONF_TOKEN) or "").strip() or None
             anbieter = str(benutzereingabe.get(CONF_PROVIDER) or ANBIETER_AUTO)
             zertifikat_pruefen = bool(benutzereingabe.get(CONF_VERIFY_SSL, True))
+            sprache = str(benutzereingabe.get(CONF_SPRACHE) or STANDARD_SPRACHE)
             if anbieter not in ANBIETER_NAMEN:
                 fehler["base"] = "anbieter_unbekannt"
             # Die Leerpruefung steht absichtlich VOR dem Verbindungs-
@@ -211,6 +217,7 @@ class HaigsFluss(config_entries.ConfigFlow, domain=DOMAIN):
                             CONF_PROVIDER: erkannt,
                             CONF_SCHEMA: schema,
                             CONF_VERIFY_SSL: zertifikat_pruefen,
+                            CONF_SPRACHE: sprache,
                         },
                         description="verbunden",
                         description_placeholders={
@@ -238,6 +245,10 @@ class HaigsFluss(config_entries.ConfigFlow, domain=DOMAIN):
                     description={"hint": "verify_ssl_hint"},
                     default=(benutzereingabe or {}).get(CONF_VERIFY_SSL, True),
                 ): bool,
+                vol.Optional(
+                    CONF_SPRACHE,
+                    default=(benutzereingabe or {}).get(CONF_SPRACHE, STANDARD_SPRACHE),
+                ): vol.In(SPRACH_WAHL),
             }
         )
         return self.async_show_form(
@@ -347,6 +358,10 @@ class HaigsFluss(config_entries.ConfigFlow, domain=DOMAIN):
         return HaigsOptionen(eintrag)
 
 
+#: Auswahl im Dialog (Issue #34) -- jede Sprache in ihrem eigenen Namen.
+SPRACH_WAHL = {SPRACHE_DEUTSCH: "Deutsch", SPRACHE_ENGLISCH: "English"}
+
+
 class HaigsOptionen(config_entries.OptionsFlow):
     """Abstand des Herzschlags und die Liste der Custom Repositories.
 
@@ -369,9 +384,16 @@ class HaigsOptionen(config_entries.OptionsFlow):
     ) -> FlowResult:
         if self._eintrag.data.get(CONF_PROVIDER) == GITHUB:
             # Der Katalog kennt weder Entwicklermodus noch freie Adressen.
-            optionen = ["abstand", "katalog", "eintraege"]
+            optionen = ["abstand", "katalog", "eintraege", "sprache"]
         else:
-            optionen = ["abstand", "entwickler", "repository", "eintraege", "katalog"]
+            optionen = [
+                "abstand",
+                "entwickler",
+                "repository",
+                "eintraege",
+                "katalog",
+                "sprache",
+            ]
         return self.async_show_menu(step_id="init", menu_options=optionen)
 
     # -- Offizielle HACS-Repos als Quelle -----------------------------
@@ -433,6 +455,27 @@ class HaigsOptionen(config_entries.OptionsFlow):
                         int, vol.Range(min=1)
                     )
                 }
+            ),
+        )
+
+    # -- Sprache (Issue #34) ------------------------------------------
+    async def async_step_sprache(
+        self, benutzereingabe: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Sprache der Entity-Attribute: Deutsch (Voreinstellung) oder English."""
+        if benutzereingabe is not None:
+            return self.async_create_entry(
+                title="",
+                data={
+                    **self._eintrag.options,
+                    CONF_SPRACHE: str(benutzereingabe[CONF_SPRACHE]),
+                },
+            )
+        aktuell = sprache_von(self._eintrag.data, self._eintrag.options)
+        return self.async_show_form(
+            step_id="sprache",
+            data_schema=vol.Schema(
+                {vol.Required(CONF_SPRACHE, default=aktuell): vol.In(SPRACH_WAHL)}
             ),
         )
 

@@ -123,6 +123,7 @@ async def test_verbindung_gelingt(hass: HomeAssistant, sitzung_einpflanzen) -> N
         CONF_TOKEN: "",
         "schema": "https",
         "verify_ssl": True,
+        "sprache": "de",
     }
     assert len(attrappe.abrufe) == 2
     assert attrappe.abrufe[0][0].startswith("https://gitlab.example.net/api/v4/projects")
@@ -675,6 +676,7 @@ async def test_options_menue_erscheint(hass: HomeAssistant, sitzung_einpflanzen)
         "repository",
         "eintraege",
         "katalog",
+        "sprache",
     }
 
 
@@ -721,6 +723,28 @@ async def test_entwicklermodus_ueber_das_menue(
 
     assert ergebnis["type"] is FlowResultType.CREATE_ENTRY
     assert mock.options["entwicklermodus"] is True
+    assert mock.options[CONF_ABSTAND_MINUTEN] == 30
+
+
+async def test_sprache_ueber_das_menue(hass: HomeAssistant, sitzung_einpflanzen) -> None:
+    """Issue #34: Deutsch ist voreingestellt, English laesst sich waehlen."""
+    mock, _ = await dialog_und_eintrag(
+        hass, sitzung_einpflanzen, [antwort(), antwort(), antwort(), antwort()]
+    )
+    hass.config_entries.async_update_entry(mock, options={CONF_ABSTAND_MINUTEN: 30})
+    await hass.async_block_till_done()
+
+    ergebnis = await menue_waehlen(hass, mock, "sprache")
+    assert ergebnis["type"] is FlowResultType.FORM
+    assert ergebnis["step_id"] == "sprache"
+
+    ergebnis = await hass.config_entries.options.async_configure(
+        ergebnis["flow_id"], {"sprache": "en"}
+    )
+    await hass.async_block_till_done()
+
+    assert ergebnis["type"] is FlowResultType.CREATE_ENTRY
+    assert mock.options["sprache"] == "en"
     assert mock.options[CONF_ABSTAND_MINUTEN] == 30
 
 
@@ -823,7 +847,7 @@ async def test_katalog_eintrag_hat_ein_eigenes_menue(
     eintrag = hass.config_entries.async_entries(DOMAIN)[0]
 
     menue = await hass.config_entries.options.async_init(eintrag.entry_id)
-    assert set(menue["menu_options"]) == {"abstand", "katalog", "eintraege"}
+    assert set(menue["menu_options"]) == {"abstand", "katalog", "eintraege", "sprache"}
 
     # Ein zweiter Import legt keinen zweiten Eintrag an.
     nochmal = await hass.config_entries.flow.async_init(
