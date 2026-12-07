@@ -69,7 +69,10 @@ async def test_install_nutzt_die_update_entity_mit_version_und_uebernehmen(
 
 
 async def test_install_ohne_version_nutzt_neueste_version(
-    hass: HomeAssistant, sitzung_einpflanzen, hass_storage, monkeypatch: pytest.MonkeyPatch
+    hass: HomeAssistant,
+    sitzung_einpflanzen,
+    hass_storage,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _, laufzeit = await _eingerichtet(hass, sitzung_einpflanzen, hass_storage)
     entity = laufzeit.update_entities[STORAGE_KEY]
@@ -110,7 +113,10 @@ async def test_remove_ohne_dateien_entfernt_nur_die_beobachtung(
 
 
 async def test_remove_mit_dateien_behandelt_nichts_installiert_wie_optionsdialog(
-    hass: HomeAssistant, sitzung_einpflanzen, hass_storage, monkeypatch: pytest.MonkeyPatch
+    hass: HomeAssistant,
+    sitzung_einpflanzen,
+    hass_storage,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _, laufzeit = await _eingerichtet(hass, sitzung_einpflanzen, hass_storage)
     deinstallieren = AsyncMock(side_effect=NichtsInstalliert("nichts installiert"))
@@ -128,7 +134,10 @@ async def test_remove_mit_dateien_behandelt_nichts_installiert_wie_optionsdialog
 
 
 async def test_remove_deinstallationsfehler_laesst_repository_stehen(
-    hass: HomeAssistant, sitzung_einpflanzen, hass_storage, monkeypatch: pytest.MonkeyPatch
+    hass: HomeAssistant,
+    sitzung_einpflanzen,
+    hass_storage,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _, laufzeit = await _eingerichtet(hass, sitzung_einpflanzen, hass_storage)
     deinstallieren = AsyncMock(
@@ -149,7 +158,10 @@ async def test_remove_deinstallationsfehler_laesst_repository_stehen(
 
 
 async def test_check_now_ruft_den_gemeinsamen_frischlauf_auf(
-    hass: HomeAssistant, sitzung_einpflanzen, hass_storage, monkeypatch: pytest.MonkeyPatch
+    hass: HomeAssistant,
+    sitzung_einpflanzen,
+    hass_storage,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     await _eingerichtet(hass, sitzung_einpflanzen, hass_storage)
     frischlauf = AsyncMock(return_value={})
