@@ -238,5 +238,12 @@
         "parallel": "Параллельно"
       }
     }
+  },
+  "panel": {
+    "alle_aktualisieren": "Обновить всё",
+    "alle_aktualisieren_bereit": "Доступно обновлений: {anzahl}.",
+    "alle_aktualisieren_fortschritt": "Обновлено {fertig} из {gesamt} …",
+    "alle_aktualisieren_fehler": "Не удалось выполнить эти обновления",
+    "alle_aktualisieren_ergebnis": "Успешно обновлено: {erfolgreich} из {gesamt}; ошибок: {fehlgeschlagen}."
   }
 }
