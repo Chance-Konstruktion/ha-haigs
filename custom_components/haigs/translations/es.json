@@ -229,6 +229,18 @@
     },
     "ziel_unbeweglich": {
       "message": "No se puede mover el destino: {grund}"
+    },
+    "repository_nicht_gefunden": {
+      "message": "No se encontró el repositorio {repository} en HAIGS."
+    },
+    "repository_mehrdeutig": {
+      "message": "La referencia al repositorio {repository} no es única. Usa la clave estable provider@host:id."
+    },
+    "repository_ohne_update_entity": {
+      "message": "No hay ninguna entidad de actualización de HAIGS disponible para el repositorio {repository}."
+    },
+    "deinstallation_fehlgeschlagen": {
+      "message": "No se pudieron eliminar los archivos instalados: {grund}"
     }
   },
   "selector": {
@@ -238,5 +250,48 @@
         "parallel": "En paralelo"
       }
     }
+  },
+  "services": {
+    "install": {
+      "name": "Instalar repositorio",
+      "description": "Instala un repositorio supervisado. Si no se indica una versión, se instala la última versión disponible.",
+      "fields": {
+        "repository": {
+          "name": "Repositorio",
+          "description": "Clave estable de HAIGS (provider@host:id), nombre de repositorio único o ID de entidad update."
+        },
+        "version": {
+          "name": "Versión",
+          "description": "Opcional. Déjalo vacío para instalar la última versión disponible."
+        },
+        "uebernehmen": {
+          "name": "Reemplazar la carpeta ocupada",
+          "description": "Actívalo solo si se puede reemplazar una carpeta de destino existente que no gestione HAIGS."
+        }
+      }
+    },
+    "remove": {
+      "name": "Eliminar repositorio",
+      "description": "Elimina un repositorio de la supervisión de HAIGS. De forma predeterminada, conserva los archivos instalados.",
+      "fields": {
+        "repository": {
+          "name": "Repositorio",
+          "description": "Clave estable de HAIGS, nombre de repositorio único o ID de entidad update."
+        },
+        "dateien_deinstallieren": {
+          "name": "Eliminar también los archivos instalados",
+          "description": "Primero desinstala los archivos gestionados por HAIGS. Si la desinstalación falla, el repositorio permanece en la lista."
+        }
+      }
+    },
+    "check_now": {
+      "name": "Buscar actualizaciones ahora",
+      "description": "Inicia inmediatamente una comprobación de actualizaciones en todas las instancias HAIGS configuradas y actualiza las listas guardadas."
+    }
+  },
+  "panel": {
+    "service_install": "Instalar repositorio",
+    "service_remove": "Eliminar repositorio",
+    "service_check_now": "Buscar actualizaciones ahora"
   }
 }

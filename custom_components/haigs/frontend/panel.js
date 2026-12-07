@@ -118,6 +118,9 @@ const TEXTE = {
     erste_instanz: "Erste Instanz einrichten",
     instanz_verwalten:
       "Instanz öffnen — Abstand, Custom Repositories, Entfernen",
+    service_install: "Repository installieren",
+    service_remove: "Repository entfernen",
+    service_check_now: "Jetzt nach Updates suchen",
   },
   en: {
     titel: "HAIGS",
@@ -214,6 +217,9 @@ const TEXTE = {
     instanz_hinzufuegen: "Add instance",
     erste_instanz: "Set up the first instance",
     instanz_verwalten: "Open instance — interval, custom repositories, remove",
+    service_install: "Install repository",
+    service_remove: "Remove repository",
+    service_check_now: "Check for updates now",
   },
   fr: {
     titel: "HAIGS",
@@ -310,6 +316,9 @@ const TEXTE = {
     instanz_hinzufuegen: "Ajouter une instance",
     erste_instanz: "Configurer la première instance",
     instanz_verwalten: "Ouvrir l'instance — intervalle, dépôts personnalisés, retrait",
+    service_install: "Installer le dépôt",
+    service_remove: "Retirer le dépôt",
+    service_check_now: "Rechercher les mises à jour",
   },
   "zh-Hans": {
     titel: "HAIGS",
@@ -406,6 +415,9 @@ const TEXTE = {
     instanz_hinzufuegen: "添加实例",
     erste_instanz: "配置第一个实例",
     instanz_verwalten: "打开实例——间隔、自定义存储库、移除",
+    service_install: "安装仓库",
+    service_remove: "移除仓库",
+    service_check_now: "立即检查更新",
   },
   ru: {
     titel: "HAIGS",
@@ -497,6 +509,9 @@ const TEXTE = {
     instanz_hinzufuegen: "Добавить экземпляр",
     erste_instanz: "Настроить первый экземпляр",
     instanz_verwalten: "Открыть настройки экземпляра — интервал проверки, пользовательские репозитории, удаление",
+    service_install: "Установить репозиторий",
+    service_remove: "Удалить репозиторий",
+    service_check_now: "Проверить обновления сейчас",
   },
   es: {
     titel: "HAIGS",
@@ -588,6 +603,9 @@ const TEXTE = {
     instanz_hinzufuegen: "Añadir instancia",
     erste_instanz: "Configurar la primera instancia",
     instanz_verwalten: "Abrir la instancia — intervalo de comprobación, repositorios personalizados, quitar",
+    service_install: "Instalar repositorio",
+    service_remove: "Eliminar repositorio",
+    service_check_now: "Buscar actualizaciones ahora",
   },
 };
 
@@ -1099,6 +1117,9 @@ const LADEN_TEXTE = {
     dialog_uebernehmen_text: (p) =>
       `${p} existiert schon und wurde nicht von HAIGS installiert (Handinstallation oder Marketplace). HAIGS kann den Ordner durch die gewählte Version ersetzen und ab dann verwalten. Der jetzige Inhalt des Ordners wird überschrieben.`,
     uebernehmen: "Übernehmen und installieren",
+    service_install: "Repository installieren",
+    service_remove: "Repository entfernen",
+    service_check_now: "Jetzt nach Updates suchen",
   },
   en: {
     titel: "HAIGS",
@@ -1191,6 +1212,9 @@ const LADEN_TEXTE = {
     dialog_uebernehmen_text: (p) =>
       `${p} already exists and was not installed by HAIGS (manual installation or Marketplace). HAIGS can replace it with the selected version and manage it from then on. The current content of that folder will be overwritten.`,
     uebernehmen: "Take over and install",
+    service_install: "Install repository",
+    service_remove: "Remove repository",
+    service_check_now: "Check for updates now",
   },
   fr: {
     titel: "HAIGS",
@@ -1283,6 +1307,9 @@ const LADEN_TEXTE = {
     dialog_uebernehmen_text: (p) =>
       `${p} existe déjà et n'a pas été installé par HAIGS (installation manuelle ou Marketplace). HAIGS peut le remplacer par la version choisie et le gérer ensuite. Le contenu actuel de ce dossier sera écrasé.`,
     uebernehmen: "Reprendre et installer",
+    service_install: "Installer le dépôt",
+    service_remove: "Retirer le dépôt",
+    service_check_now: "Rechercher les mises à jour",
   },
   "zh-Hans": {
     titel: "HAIGS",
@@ -1375,6 +1402,9 @@ const LADEN_TEXTE = {
     dialog_uebernehmen_text: (p) =>
       `${p} 已存在，且并非由 HAIGS 安装（手动安装或来自 Marketplace）。HAIGS 可以用所选版本替换它并从此接管管理。该文件夹的现有内容将被覆盖。`,
     uebernehmen: "接管并安装",
+    service_install: "安装仓库",
+    service_remove: "移除仓库",
+    service_check_now: "立即检查更新",
   },
   ru: {
     titel: "HAIGS",
@@ -1467,6 +1497,9 @@ const LADEN_TEXTE = {
     dialog_uebernehmen_text: (p) =>
       `${p} уже существует и был установлен не через HAIGS (вручную или из Marketplace). HAIGS может заменить его выбранной версией и далее управлять им. Содержимое этой папки будет перезаписано.`,
     uebernehmen: "Взять под управление и установить",
+    service_install: "Установить репозиторий",
+    service_remove: "Удалить репозиторий",
+    service_check_now: "Проверить обновления сейчас",
   },
   es: {
     titel: "HAIGS",
@@ -1559,6 +1592,9 @@ const LADEN_TEXTE = {
     dialog_uebernehmen_text: (p) =>
       `${p} ya existe y no lo instaló HAIGS (se instaló manualmente o desde Marketplace). HAIGS puede sustituirlo por la versión elegida y gestionarlo a partir de ahora. Se sobrescribirá el contenido actual de esa carpeta.`,
     uebernehmen: "Adoptar e instalar",
+    service_install: "Instalar repositorio",
+    service_remove: "Eliminar repositorio",
+    service_check_now: "Buscar actualizaciones ahora",
   },
 };
 
