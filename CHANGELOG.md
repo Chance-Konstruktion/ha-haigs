@@ -4,7 +4,7 @@ Alle nennenswerten Änderungen an HAIGS. Die Versionen folgen
 [SemVer](https://semver.org/lang/de/); installiert wird aus den
 [GitHub-Releases](https://github.com/Chance-Konstruktion/ha-haigs/releases).
 
-## Unveröffentlicht
+## 0.8.0 — 2026-12-07
 
 ### Neu
 - Jede Version wählbar (ha-haigs#5): Der Download-Dialog im Panel bietet
