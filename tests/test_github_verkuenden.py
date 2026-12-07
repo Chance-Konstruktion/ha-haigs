@@ -17,9 +17,28 @@ Der Transport ist die Naht: die Tests legen eine Attrappe hinein, es
 geht nie ein Byte ins Netz.
 """
 
+import io
+import zipfile
+
 import pytest
 
-from auslieferung.github_verkuenden import GithubFehler, main
+from auslieferung.github_verkuenden import HACS_ZIP, GithubFehler, hacs_zip, main
+
+
+def _hand_zip(
+    namen=(
+        "custom_components/haigs/__init__.py",
+        "custom_components/haigs/manifest.json",
+    ),
+) -> bytes:
+    puffer = io.BytesIO()
+    with zipfile.ZipFile(puffer, "w") as z:
+        for name in namen:
+            z.writestr(name, f"inhalt von {name}")
+    return puffer.getvalue()
+
+
+HAND = _hand_zip()
 
 
 class Attrappe:
@@ -54,7 +73,7 @@ def _fehler(code: int, koerper: str = "{}") -> GithubFehler:
 def bahn(tmp_path, monkeypatch):
     """Ein ausgeliefertes dist/ mit genau einem ZIP, wie die CI es baut."""
     (tmp_path / "dist").mkdir()
-    (tmp_path / "dist" / "haigs-v0.3.0.zip").write_bytes(b"PK\x03\x04-die-bytes")
+    (tmp_path / "dist" / "haigs-v0.3.0.zip").write_bytes(HAND)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("CI_COMMIT_TAG", "v0.3.0")
     monkeypatch.setenv("CI_PROJECT_NAME", "haigs")
@@ -85,12 +104,13 @@ def test_eintrag_und_anhang(bahn):
                 "assets": [],
             },
             {"browser_download_url": "https://github.com/x/haigs-v0.3.0.zip"},
+            {"browser_download_url": "https://github.com/x/haigs.zip"},
         ]
     )
 
     assert main(attrappe) == 0
 
-    nachsehen, eintragen, anhaengen = attrappe.aufrufe
+    nachsehen, eintragen, anhaengen, hacs = attrappe.aufrufe
     assert nachsehen["adresse"].endswith(
         "/repos/Chance-Konstruktion/haigs/releases/tags/v0.3.0"
     )
@@ -102,7 +122,7 @@ def test_eintrag_und_anhang(bahn):
         "https://uploads.github.com/repos/x/haigs/releases/7/assets?name=haigs-v0.3.0.zip"
     )
     assert anhaengen["art"] == "application/zip"
-    assert anhaengen["daten"] == b"PK\x03\x04-die-bytes"
+    assert anhaengen["daten"] == HAND
 
 
 def test_vorhandener_release_wird_nicht_ersetzt(bahn, capsys):
@@ -114,11 +134,12 @@ def test_vorhandener_release_wird_nicht_ersetzt(bahn, capsys):
                 "assets": [],
             },
             {"browser_download_url": "https://github.com/x/haigs-v0.3.0.zip"},
+            {"browser_download_url": "https://github.com/x/haigs.zip"},
         ]
     )
 
     assert main(attrappe) == 0
-    assert [a["methode"] for a in attrappe.aufrufe] == ["GET", "POST"]
+    assert [a["methode"] for a in attrappe.aufrufe] == ["GET", "POST", "POST"]
     assert "gibt es auf GitHub bereits" in capsys.readouterr().out
 
 
@@ -127,7 +148,7 @@ def test_vorhandener_anhang_wird_nicht_verdoppelt(bahn, capsys):
         [
             {
                 "upload_url": "https://uploads.github.com/r/1/assets{?name,label}",
-                "assets": [{"name": "haigs-v0.3.0.zip"}],
+                "assets": [{"name": "haigs-v0.3.0.zip"}, {"name": HACS_ZIP}],
             },
         ]
     )
@@ -135,6 +156,51 @@ def test_vorhandener_anhang_wird_nicht_verdoppelt(bahn, capsys):
     assert main(attrappe) == 0
     assert len(attrappe.aufrufe) == 1
     assert "haengt schon daran" in capsys.readouterr().out
+
+
+def test_fehlender_hacs_anhang_wird_nachgereicht(bahn):
+    """Ein Release von vor zip_release bekommt nur den HACS-ZIP dazu."""
+    attrappe = Attrappe(
+        [
+            {
+                "upload_url": "https://uploads.github.com/r/1/assets{?name,label}",
+                "assets": [{"name": "haigs-v0.3.0.zip"}],
+            },
+            {"browser_download_url": "https://github.com/x/haigs.zip"},
+        ]
+    )
+
+    assert main(attrappe) == 0
+    _, nachreichen = attrappe.aufrufe
+    assert (
+        nachreichen["adresse"] == "https://uploads.github.com/r/1/assets?name=haigs.zip"
+    )
+
+
+def test_hacs_zip_verweigert_fremde_pfade():
+    with pytest.raises(ValueError):
+        hacs_zip(_hand_zip(("custom_components/haigs/a.py", "README.md")))
+
+
+def test_hacs_zip_aus_dem_echten_bau(tmp_path):
+    """Der echte deterministische Bau: jede Datei landet ohne Vorsilbe."""
+    from pathlib import Path
+
+    from auslieferung.release_bauen import baue_release
+
+    wurzel = Path(__file__).resolve().parents[1]
+    hand = baue_release(wurzel, tmp_path).read_bytes()
+    with (
+        zipfile.ZipFile(io.BytesIO(hand)) as h,
+        zipfile.ZipFile(io.BytesIO(hacs_zip(hand))) as z,
+    ):
+        assert z.namelist() == [
+            n[len("custom_components/haigs/") :] for n in h.namelist()
+        ]
+        assert "manifest.json" in z.namelist()
+        for info in z.infolist():
+            assert z.read(info) == h.read("custom_components/haigs/" + info.filename)
+    assert hacs_zip(hand) == hacs_zip(hand)  # deterministisch
 
 
 @pytest.mark.parametrize("dateien", [[], ["eins.zip", "zwei.zip"]])
@@ -176,6 +242,7 @@ def test_github_repo_sticht_den_projektnamen(bahn, monkeypatch):
                 "assets": [],
             },
             {"browser_download_url": "https://github.com/x/haigs-v0.3.0.zip"},
+            {"browser_download_url": "https://github.com/x/haigs.zip"},
         ]
     )
 
