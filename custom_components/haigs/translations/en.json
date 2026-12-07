@@ -48,6 +48,7 @@
           "eintraege": "Watched repositories",
           "katalog": "Show official HACS repositories",
           "karten": "Dashboard cards",
+          "installation": "Installations",
           "sprache": "Language"
         }
       },
@@ -98,6 +99,14 @@
         "description": "After installing or updating a card (category plugin), HAIGS adds it to the dashboard resources itself, with the version in the address so browsers load the new file. After uninstalling, the resource is removed. Only resources under /local/community/<folder>/ or /hacsfiles/<folder>/ of that card are touched. In YAML mode nothing is changed; a repair message names the line instead.",
         "data": {
           "karten_ressourcen": "Add installed cards to the dashboard resources"
+        }
+      },
+      "installation": {
+        "title": "Installations",
+        "description": "Choose whether HAIGS installs and updates one repository at a time or several at once. One at a time is gentler on the source and on Home Assistant; in parallel is faster when many updates are waiting. Jobs that have to wait are queued, not rejected. Applies to updates, the panel and taking over from HACS.",
+        "data": {
+          "installation": "Mode",
+          "parallel_max": "At most at the same time (parallel only)"
         }
       },
       "entwickler": {
@@ -220,6 +229,14 @@
     },
     "ziel_unbeweglich": {
       "message": "The target cannot be moved away: {grund}"
+    }
+  },
+  "selector": {
+    "installation": {
+      "options": {
+        "sequenziell": "One at a time",
+        "parallel": "In parallel"
+      }
     }
   }
 }

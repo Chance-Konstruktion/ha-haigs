@@ -48,6 +48,7 @@
           "eintraege": "Beobachtete Repositories",
           "katalog": "Offizielle HACS-Repos anzeigen",
           "karten": "Dashboard-Karten",
+          "installation": "Installationen",
           "sprache": "Sprache"
         }
       },
@@ -98,6 +99,14 @@
         "description": "Nach Installation oder Update einer Karte (Kategorie plugin) trägt HAIGS sie selbst in die Dashboard-Ressourcen ein, mit der Version in der Adresse, damit der Browser die neue Datei lädt. Nach der Deinstallation wird die Ressource entfernt. Angefasst werden nur Ressourcen unter /local/community/<Ordner>/ oder /hacsfiles/<Ordner>/ dieser Karte. Im YAML-Modus ändert HAIGS nichts; eine Reparaturmeldung nennt dann die passende Zeile.",
         "data": {
           "karten_ressourcen": "Installierte Karten in die Dashboard-Ressourcen eintragen"
+        }
+      },
+      "installation": {
+        "title": "Installationen",
+        "description": "Lege fest, ob HAIGS Repositories der Reihe nach oder mehrere gleichzeitig installiert und aktualisiert. Der Reihe nach schont die Quelle und Home Assistant; parallel geht schneller, wenn viele Updates warten. Aufträge, die warten müssen, werden eingereiht, nicht abgewiesen. Gilt für Updates, das Panel und die Übernahme von HACS.",
+        "data": {
+          "installation": "Ablauf",
+          "parallel_max": "Höchstens gleichzeitig (nur parallel)"
         }
       },
       "entwickler": {
@@ -220,6 +229,14 @@
     },
     "ziel_unbeweglich": {
       "message": "Das Ziel lässt sich nicht wegbewegen: {grund}"
+    }
+  },
+  "selector": {
+    "installation": {
+      "options": {
+        "sequenziell": "Der Reihe nach",
+        "parallel": "Parallel"
+      }
     }
   }
 }

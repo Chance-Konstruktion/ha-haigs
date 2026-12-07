@@ -48,6 +48,7 @@
           "eintraege": "Dépôts suivis",
           "katalog": "Afficher les dépôts HACS officiels",
           "karten": "Cartes du tableau de bord",
+          "installation": "Installations",
           "sprache": "Langue"
         }
       },
@@ -98,6 +99,14 @@
         "description": "Après l'installation ou la mise à jour d'une carte (catégorie plugin), HAIGS l'ajoute lui-même aux ressources du tableau de bord, avec la version dans l'adresse pour que le navigateur charge le nouveau fichier. Après la désinstallation, la ressource est supprimée. Seules les ressources sous /local/community/<dossier>/ ou /hacsfiles/<dossier>/ de cette carte sont modifiées. En mode YAML, rien n'est modifié ; un message de réparation indique alors la ligne à ajouter.",
         "data": {
           "karten_ressourcen": "Ajouter les cartes installées aux ressources du tableau de bord"
+        }
+      },
+      "installation": {
+        "title": "Installations",
+        "description": "Choisissez si HAIGS installe et met à jour les dépôts l'un après l'autre ou plusieurs à la fois. L'un après l'autre ménage la source et Home Assistant ; en parallèle est plus rapide quand beaucoup de mises à jour attendent. Les tâches qui doivent attendre sont mises en file, pas refusées. S'applique aux mises à jour, au panneau et à la reprise depuis HACS.",
+        "data": {
+          "installation": "Déroulement",
+          "parallel_max": "Au plus en même temps (parallèle uniquement)"
         }
       },
       "entwickler": {
@@ -220,6 +229,14 @@
     },
     "ziel_unbeweglich": {
       "message": "La cible ne peut pas être déplacée : {grund}"
+    }
+  },
+  "selector": {
+    "installation": {
+      "options": {
+        "sequenziell": "L'un après l'autre",
+        "parallel": "En parallèle"
+      }
     }
   }
 }

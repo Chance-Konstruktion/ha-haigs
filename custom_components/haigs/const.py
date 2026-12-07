@@ -49,6 +49,15 @@ CONF_SPRACHE = "sprache"
 #: die Lovelace-Ressourcen eintragen. An ist die Voreinstellung, wie bei
 #: HACS.
 CONF_KARTEN_RESSOURCEN = "karten_ressourcen"
+
+#: Option "Installationen" (Issue #44): der Reihe nach (Voreinstellung)
+#: oder parallel mit hoechstens ``parallel_max`` gleichzeitig.
+CONF_INSTALLATION = "installation"
+CONF_PARALLEL_MAX = "parallel_max"
+INSTALLATION_SEQUENZIELL = "sequenziell"
+INSTALLATION_PARALLEL = "parallel"
+STANDARD_PARALLEL_MAX = 3
+PARALLEL_GRENZEN = (2, 10)
 SPRACHE_DEUTSCH = "de"
 SPRACHE_ENGLISCH = "en"
 SPRACHEN = (SPRACHE_DEUTSCH, SPRACHE_ENGLISCH)

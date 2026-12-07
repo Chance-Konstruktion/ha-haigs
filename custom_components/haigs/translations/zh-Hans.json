@@ -48,6 +48,7 @@
           "eintraege": "已关注的存储库",
           "katalog": "显示 HACS 官方存储库",
           "karten": "仪表板卡片",
+          "installation": "安装方式",
           "sprache": "语言"
         }
       },
@@ -98,6 +99,14 @@
         "description": "安装或更新卡片（plugin 类别）后，HAIGS 会自动将其添加到仪表板资源中，地址中带有版本号，使浏览器加载新文件。卸载后资源会被移除。只会处理该卡片在 /local/community/<文件夹>/ 或 /hacsfiles/<文件夹>/ 下的资源。在 YAML 模式下不做任何更改，而是通过修复消息给出需要添加的行。",
         "data": {
           "karten_ressourcen": "将已安装的卡片添加到仪表板资源"
+        }
+      },
+      "installation": {
+        "title": "安装方式",
+        "description": "选择 HAIGS 是逐个安装和更新仓库，还是同时处理多个。逐个处理对来源和 Home Assistant 更友好；有很多更新等待时，并行更快。需要等待的任务会排队，而不会被拒绝。适用于更新、面板以及从 HACS 接管。",
+        "data": {
+          "installation": "方式",
+          "parallel_max": "最多同时（仅并行）"
         }
       },
       "entwickler": {
@@ -220,6 +229,14 @@
     },
     "ziel_unbeweglich": {
       "message": "无法移走目标：{grund}"
+    }
+  },
+  "selector": {
+    "installation": {
+      "options": {
+        "sequenziell": "逐个",
+        "parallel": "并行"
+      }
     }
   }
 }

@@ -677,6 +677,7 @@ async def test_options_menue_erscheint(hass: HomeAssistant, sitzung_einpflanzen)
         "eintraege",
         "katalog",
         "karten",
+        "installation",
         "sprache",
     }
 
@@ -855,6 +856,7 @@ async def test_katalog_eintrag_hat_ein_eigenes_menue(
         "katalog",
         "eintraege",
         "karten",
+        "installation",
         "sprache",
     }
 
@@ -1674,3 +1676,28 @@ async def test_hacs_bestand_wird_nur_gelesen(
     assert nein["result"]["ergebnisse"][0]["code"] == "nicht_bereit"
     assert datei.read_bytes() == vorher
     datei.unlink()
+
+
+async def test_installation_parallel_einstellen(
+    hass: HomeAssistant, sitzung_einpflanzen
+) -> None:
+    """Issue #44: Voreinstellung der Reihe nach, parallel mit Grenze."""
+    eintrag, _ = await katalog_eintrag(hass, sitzung_einpflanzen)
+    hass.config_entries.async_update_entry(eintrag, options={CONF_ABSTAND_MINUTEN: 30})
+    await hass.async_block_till_done()
+
+    ergebnis = await menue_waehlen(hass, eintrag, "installation")
+    assert ergebnis["step_id"] == "installation"
+    vorgabe = ergebnis["data_schema"]({})
+    assert vorgabe["installation"] == "sequenziell"
+    assert vorgabe["parallel_max"] == 3
+    ergebnis = await hass.config_entries.options.async_configure(
+        ergebnis["flow_id"], {"installation": "parallel", "parallel_max": 5}
+    )
+    await hass.async_block_till_done()
+    assert ergebnis["type"] is FlowResultType.CREATE_ENTRY
+    assert eintrag.options == {
+        CONF_ABSTAND_MINUTEN: 30,
+        "installation": "parallel",
+        "parallel_max": 5,
+    }

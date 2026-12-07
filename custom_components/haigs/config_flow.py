@@ -37,6 +37,12 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
@@ -47,17 +53,23 @@ from .const import (
     CONF_ABSTAND_MINUTEN,
     CONF_ENTWICKLERMODUS,
     CONF_HOST,
+    CONF_INSTALLATION,
     CONF_KARTEN_RESSOURCEN,
     CONF_KATALOG,
+    CONF_PARALLEL_MAX,
     CONF_PROVIDER,
     CONF_SCHEMA,
     CONF_SPRACHE,
     CONF_TOKEN,
     CONF_VERIFY_SSL,
     DOMAIN,
+    INSTALLATION_PARALLEL,
+    INSTALLATION_SEQUENZIELL,
+    PARALLEL_GRENZEN,
     SPRACHE_DEUTSCH,
     SPRACHE_ENGLISCH,
     STANDARD_ABSTAND_MINUTEN,
+    STANDARD_PARALLEL_MAX,
     STANDARD_SPRACHE,
     host_normalisieren,
     schema_aus_eingabe,
@@ -394,6 +406,7 @@ class HaigsOptionen(config_entries.OptionsFlow):
                 "katalog",
                 "eintraege",
                 "karten",
+                "installation",
                 "sprache",
             ]
         else:
@@ -404,6 +417,7 @@ class HaigsOptionen(config_entries.OptionsFlow):
                 "eintraege",
                 "katalog",
                 "karten",
+                "installation",
                 "sprache",
             ]
         return self.async_show_menu(step_id="init", menu_options=optionen)
@@ -488,6 +502,48 @@ class HaigsOptionen(config_entries.OptionsFlow):
             step_id="karten",
             data_schema=vol.Schema(
                 {vol.Required(CONF_KARTEN_RESSOURCEN, default=aktuell): bool}
+            ),
+        )
+
+    # -- Installationen: der Reihe nach oder parallel (Issue #44) -------
+    async def async_step_installation(
+        self, benutzereingabe: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Wie viele Installationen gleichzeitig laufen duerfen."""
+        if benutzereingabe is not None:
+            return self.async_create_entry(
+                title="",
+                data={
+                    **self._eintrag.options,
+                    CONF_INSTALLATION: str(benutzereingabe[CONF_INSTALLATION]),
+                    CONF_PARALLEL_MAX: int(benutzereingabe[CONF_PARALLEL_MAX]),
+                },
+            )
+        optionen = self._eintrag.options
+        unten, oben = PARALLEL_GRENZEN
+        return self.async_show_form(
+            step_id="installation",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_INSTALLATION,
+                        default=optionen.get(CONF_INSTALLATION, INSTALLATION_SEQUENZIELL),
+                    ): SelectSelector(
+                        SelectSelectorConfig(
+                            options=[INSTALLATION_SEQUENZIELL, INSTALLATION_PARALLEL],
+                            translation_key=CONF_INSTALLATION,
+                            mode=SelectSelectorMode.LIST,
+                        )
+                    ),
+                    vol.Required(
+                        CONF_PARALLEL_MAX,
+                        default=optionen.get(CONF_PARALLEL_MAX, STANDARD_PARALLEL_MAX),
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=unten, max=oben, step=1, mode=NumberSelectorMode.BOX
+                        )
+                    ),
+                }
             ),
         )
 

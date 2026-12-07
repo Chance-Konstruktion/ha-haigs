@@ -48,6 +48,7 @@
           "eintraege": "Repositorios supervisados",
           "katalog": "Mostrar los repositorios oficiales de HACS",
           "karten": "Tarjetas del panel",
+          "installation": "Instalaciones",
           "sprache": "Idioma"
         }
       },
@@ -98,6 +99,14 @@
         "description": "Tras instalar o actualizar una tarjeta (categoría plugin), HAIGS la añade por sí mismo a los recursos del panel, con la versión en la dirección para que el navegador cargue el archivo nuevo. Tras desinstalarla, el recurso se quita. Solo se tocan los recursos de esa tarjeta bajo /local/community/<carpeta>/ o /hacsfiles/<carpeta>/. En modo YAML no se cambia nada; un aviso en Reparaciones indica la línea que hay que añadir.",
         "data": {
           "karten_ressourcen": "Añadir las tarjetas instaladas a los recursos del panel"
+        }
+      },
+      "installation": {
+        "title": "Instalaciones",
+        "description": "Elige si HAIGS instala y actualiza los repositorios de uno en uno o varios a la vez. De uno en uno cuida la fuente y Home Assistant; en paralelo es más rápido cuando esperan muchas actualizaciones. Las tareas que deben esperar se ponen en cola, no se rechazan. Se aplica a las actualizaciones, al panel y a la adopción desde HACS.",
+        "data": {
+          "installation": "Modo",
+          "parallel_max": "Como máximo a la vez (solo en paralelo)"
         }
       },
       "entwickler": {
@@ -220,6 +229,14 @@
     },
     "ziel_unbeweglich": {
       "message": "No se puede mover el destino: {grund}"
+    }
+  },
+  "selector": {
+    "installation": {
+      "options": {
+        "sequenziell": "De uno en uno",
+        "parallel": "En paralelo"
+      }
     }
   }
 }

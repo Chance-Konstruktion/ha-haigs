@@ -45,6 +45,7 @@ from .installation import (
 )
 from .neustart import neustart_hinweis
 from .ressourcen import karte_abmelden, karte_anmelden
+from .schranke import schranke
 from .sichtbarkeit import lies_dialog_flag
 from .stand import integrations_domain
 
@@ -300,6 +301,28 @@ class HaigsUpdateEntity(UpdateEntity):
         await self.installiere(version)
 
     async def installiere(
+        self, version: str | None = None, uebernehmen: bool = False
+    ) -> None:
+        """Eingereiht nach der Option "Installationen" (Issue #44).
+
+        Der Reihe nach heisst: ein Lauf je Eintrag zur Zeit, die anderen
+        warten. Parallel heisst: bis zu N zugleich. Wer wartet, zeigt
+        schon "laeuft" -- der Auftrag ist angenommen, nicht abgewiesen.
+        """
+        ce = self._config_eintrag
+        if ce is None:
+            await self._installiere(version, uebernehmen)
+            return
+        self._laeuft_gerade = True
+        self._schreibe()
+        try:
+            async with schranke(self.hass, ce.entry_id, ce.options):
+                await self._installiere(version, uebernehmen)
+        finally:
+            self._laeuft_gerade = False
+            self._schreibe()
+
+    async def _installiere(
         self, version: str | None = None, uebernehmen: bool = False
     ) -> None:
         """Der eigentliche Lauf -- auch fuer den Befehl ``haigs/installieren``.
