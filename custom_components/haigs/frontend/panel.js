@@ -1910,18 +1910,20 @@ class HaigsPanel extends HTMLElement {
     let gewaehlt = "";
     const wahl = knoten("select", { class: "hl-dlg-wahl", disabled: true });
     wahl.append(knoten("option", { value: "" }, t.version_neueste(z.neueste || "—")));
+    const beschreibung = (v) =>
+      zweig && !v
+        ? t.dialog_download_zweig(z.neueste || "—", z.host)
+        : t.dialog_download_text(v || z.neueste || "—", z.host);
+    const satz = knoten("div", {}, beschreibung(""));
     wahl.addEventListener("change", () => {
       gewaehlt = wahl.value;
+      satz.textContent = beschreibung(gewaehlt);
     });
     const hinweis = knoten("div", { class: "hl-dlg-wahl-hinweis" }, t.versionen_lade);
     const inhalt = knoten(
       "div",
       {},
-      knoten(
-        "div",
-        {},
-        zweig ? t.dialog_download_zweig(z.neueste || "—", z.host) : t.dialog_download_text(z.neueste || "—", z.host)
-      ),
+      satz,
       knoten("label", { class: "hl-dlg-wahl-titel" }, t.version_waehlen, wahl),
       hinweis
     );
