@@ -142,7 +142,15 @@ def schema_aus_eingabe(host: str) -> str:
     return "http" if host.strip().lower().startswith("http://") else "https"
 
 
-def token_host_mit_schema(host: str, schema: str | None) -> str:
+#: Wohin das Token eines GitHub-Eintrags reist (Issue #38): nur zur API.
+#: github.com selbst bekommt es nie -- Release-Anhaenge werden von dort
+#: auf fremde Speicher-Hosts umgeleitet.
+GITHUB_TOKEN_HOST = "https://api.github.com"
+
+
+def token_host_mit_schema(
+    host: str, schema: str | None, anbieter: str | None = None
+) -> str:
     """Der token_host MIT Schema fuer den Forge-Klienten (Codex C03,
     Befund 5).
 
@@ -154,6 +162,8 @@ def token_host_mit_schema(host: str, schema: str | None) -> str:
     Eintraege ohne Schema-Feld bleiben bei https, wie sie es immer
     waren.
     """
+    if anbieter == "github":
+        return GITHUB_TOKEN_HOST
     return f"{schema or 'https'}://{host}"
 
 

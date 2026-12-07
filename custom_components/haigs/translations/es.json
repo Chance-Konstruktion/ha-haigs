@@ -44,6 +44,7 @@
           "abstand": "Intervalo de comprobación",
           "entwickler": "Modo de desarrollador",
           "repository": "Añadir un repositorio personalizado",
+          "github_token": "Token de GitHub (opcional)",
           "eintraege": "Repositorios supervisados",
           "katalog": "Mostrar los repositorios oficiales de HACS",
           "sprache": "Idioma"
@@ -67,6 +68,13 @@
         "description": "{name} en {host}. Temas: {themen}",
         "data": {
           "kategorie": "Categoría del repositorio"
+        }
+      },
+      "github_token": {
+        "title": "Token de GitHub",
+        "description": "Sin token, GitHub permite 60 peticiones por hora, suficiente para unos pocos repositorios propios de GitHub. Un token eleva el límite a 5000. Basta con un token de grano fino con acceso de solo lectura a repositorios públicos. Solo se envía a api.github.com. Deja el campo vacío para quitar un token guardado.",
+        "data": {
+          "token": "Token (vacío = quitar)"
         }
       },
       "eintraege": {
@@ -105,6 +113,7 @@
       "nicht_gefunden": "No se ha encontrado el proyecto — {grund}",
       "verbindung_fehlgeschlagen": "No se ha podido establecer la conexión — {grund}",
       "host_nicht_erreichbar": "No se puede acceder a la instancia — {grund}",
+      "ratenlimit": "Se agotó el límite de peticiones de GitHub; vuelve a intentarlo después de las {zeit} UTC o configura un token de GitHub en las opciones",
       "bereits_vorhanden": "El repositorio ya está supervisado — {grund}",
       "kategorie_unbekannt": "Categoría desconocida — {grund}",
       "nicht_bereit": "La integración todavía no está lista; vuelve a intentarlo dentro de unos segundos",

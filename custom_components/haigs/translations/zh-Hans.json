@@ -44,6 +44,7 @@
           "abstand": "心跳间隔",
           "entwickler": "开发者模式",
           "repository": "添加自定义存储库",
+          "github_token": "GitHub 令牌（可选）",
           "eintraege": "已关注的存储库",
           "katalog": "显示 HACS 官方存储库",
           "sprache": "语言"
@@ -67,6 +68,13 @@
         "description": "{host} 上的 {name}。主题：{themen}",
         "data": {
           "kategorie": "存储库的类别"
+        }
+      },
+      "github_token": {
+        "title": "GitHub 令牌",
+        "description": "没有令牌时，GitHub 每小时允许 60 次请求，足够用于少量自己的 GitHub 仓库。令牌可将上限提高到 5000 次。只需一个对公共仓库具有只读权限的细粒度令牌。它只会发送到 api.github.com。留空即可删除已保存的令牌。",
+        "data": {
+          "token": "令牌（留空 = 删除）"
         }
       },
       "eintraege": {
@@ -105,6 +113,7 @@
       "nicht_gefunden": "该地址下没有项目——{grund}",
       "verbindung_fehlgeschlagen": "连接失败——{grund}",
       "host_nicht_erreichbar": "实例无法访问——{grund}",
+      "ratenlimit": "GitHub 的请求次数已用完；请在 UTC {zeit} 之后重试，或在选项中设置 GitHub 令牌",
       "bereits_vorhanden": "已关注——{grund}",
       "kategorie_unbekannt": "未知类别——{grund}",
       "nicht_bereit": "集成尚未就绪，请稍后重试",

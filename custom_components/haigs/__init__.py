@@ -255,7 +255,9 @@ async def async_setup_entry(hass: HomeAssistant, eintrag: ConfigEntry) -> bool:
         # Eintrags — der schemalose Host galt im Klienten still als
         # https (Port 443), und bei einer http-Forge fehlte das Token
         # dann still. Eintraege ohne Schema-Feld bleiben bei https.
-        token_host=token_host_mit_schema(eintrag.data[CONF_HOST], schema),
+        token_host=token_host_mit_schema(
+            eintrag.data[CONF_HOST], schema, eintrag.data.get(CONF_PROVIDER)
+        ),
     )
     # Die Schmiede formt den Forge nach dem Namen im Eintrag.
     # Eintraege aus der Zeit davor tragen keinen -- dann gilt

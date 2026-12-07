@@ -13,8 +13,13 @@ Abfragen die Stunde, und ein Token wollen wir niemandem abverlangen):
 * Archiv einer Version          -> ``codeload.github.com``
 * Release-ZIP (``zip_release``) -> ``github.com/.../releases/download``
 
-Was die Schmiede NICHT kann: den Entwicklermodus (der Kopf eines Zweigs
-braucht die API). Er bleibt den eigenen Schmieden vorbehalten.
+Eigene GitHub-Repositories (Issue #38): steht ein Repository NICHT im
+Katalog, fragt die Schmiede die GitHub-API (``api.github.com``) -- fuer
+Stammdaten, Releases mit Anhaengen, Tags und den Kopf eines Zweigs.
+Ohne Token erlaubt GitHub 60 Abfragen die Stunde; der
+ETag-Zwischenspeicher des HTTP-Zugangs macht jede unveraenderte
+Wiederholung zu einem 304, der nicht zaehlt. Katalog-Repositories
+bleiben beim Katalog und kosten keine einzige API-Abfrage.
 """
 
 from __future__ import annotations
@@ -23,6 +28,7 @@ import asyncio
 import copy
 import io
 import json
+import re
 import stat
 import time
 import zipfile
@@ -49,6 +55,51 @@ KATALOG_FRISCH_SEK = 3 * 3600
 
 #: Der Host, unter dem die Katalog-Repositories stehen.
 KATALOG_HOST = "github.com"
+
+
+#: Die GitHub-API -- nur fuer Repositories ausserhalb des Katalogs (#38).
+API = "https://api.github.com"
+
+#: So viele Releases holt eine Abfrage: genau eine Seite, eine Anfrage.
+API_RELEASES = 30
+
+#: ``besitzer/repo`` -- mehr nimmt die API-Seite nicht an. Was sonst in
+#: einer Adresse steht (``/tree/main``, ``.git``), ist kein Repository.
+_GITHUB_PFAD = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
+
+
+def github_pfad(pfad: str) -> str:
+    """``besitzer/repo`` aus einem Adresspfad, sonst :class:`NichtGefunden`."""
+    sauber = pfad.strip().strip("/").removesuffix(".git")
+    if not _GITHUB_PFAD.fullmatch(sauber) or any(
+        teil in (".", "..") for teil in sauber.split("/")
+    ):
+        raise NichtGefunden(
+            f"{pfad!r} ist keine GitHub-Repository-Adresse (besitzer/repo)"
+        )
+    return sauber
+
+
+def _api_info(roh: dict[str, Any]) -> RepositoryInfo:
+    """Eine Antwort von ``/repos/besitzer/repo`` als Stammdaten."""
+    voll = str(roh.get("full_name") or "")
+    web = str(roh.get("html_url") or "https://github.com/" + voll)
+    besitzer = roh.get("owner") if isinstance(roh.get("owner"), dict) else {}
+    return RepositoryInfo(
+        provider_id=str(roh["id"]),
+        full_name=voll,
+        beschreibung=str(roh.get("description") or ""),
+        standardzweig=str(roh.get("default_branch") or "HEAD"),
+        topics=tuple(str(t) for t in (roh.get("topics") or ())),
+        sterne=int(roh.get("stargazers_count") or 0),
+        offene_tickets=int(roh.get("open_issues_count") or 0),
+        archiviert=bool(roh.get("archived")),
+        web_url=web,
+        tickets_url=web + "/issues",
+        releases_url=web + "/releases",
+        avatar_url=str(besitzer.get("avatar_url") or ""),
+        zuletzt_aktiv=str(roh.get("pushed_at") or ""),
+    )
 
 
 #: Marke am Ende einer Anhang-Adresse: "diese Einzeldatei in ein ZIP packen".
@@ -293,17 +344,104 @@ class HacsKatalogForge:
 
     # -- Stammdaten ---------------------------------------------------
     async def repository(self, pfad: str) -> RepositoryInfo:
-        repo_id, zeile, kategorie = await self._zeile(pfad)
-        return _info(repo_id, zeile, kategorie)
+        if await self._im_katalog(pfad):
+            repo_id, zeile, kategorie = await self._zeile(pfad)
+            return _info(repo_id, zeile, kategorie)
+        return await self._api_repo("/repos/" + github_pfad(pfad))
 
     async def repository_nach_id(
         self, anbieter_id: str, pfad: str = ""
     ) -> RepositoryInfo:
-        katalog = await self.katalog()
-        if str(anbieter_id) not in katalog:
-            raise NichtGefunden(f"ID {anbieter_id} steht nicht (mehr) im HACS-Katalog")
-        zeile, kategorie = katalog[str(anbieter_id)]
-        return _info(str(anbieter_id), zeile, kategorie)
+        try:
+            katalog = await self.katalog()
+        except ForgeFehler:
+            katalog = {}
+        if str(anbieter_id) in katalog:
+            zeile, kategorie = katalog[str(anbieter_id)]
+            return _info(str(anbieter_id), zeile, kategorie)
+        # Nicht (mehr) im Katalog: ein eigenes GitHub-Repository. Die
+        # numerische ID traegt auch hier ueber jede Umbenennung (#38).
+        if not str(anbieter_id).isdigit():
+            raise NichtGefunden(f"ID {anbieter_id} ist keine GitHub-ID")
+        return await self._api_repo(f"/repositories/{anbieter_id}")
+
+    # -- eigene GitHub-Repositories (#38) -----------------------------
+    async def _im_katalog(self, pfad: str) -> bool:
+        """Steht ``pfad`` im Katalog? Ist der Katalog weg, gilt: nein."""
+        try:
+            await self.katalog()
+        except ForgeFehler:
+            return False
+        return pfad.strip("/").lower() in self._nach_name
+
+    async def _api(self, adresse: str, params: dict[str, str] | None = None) -> Any:
+        """Eine Seite der GitHub-API -- nie ein Weiterblaettern."""
+        return await self.http.get_json(API + adresse, params, seiten=1)
+
+    async def _api_repo(self, adresse: str) -> RepositoryInfo:
+        roh = await self._api(adresse)
+        if (
+            not isinstance(roh, dict)
+            or "id" not in roh
+            or "/" not in str(roh.get("full_name") or "")
+        ):
+            raise NichtGefunden(f"GitHub kennt {adresse} nicht")
+        return _api_info(roh)
+
+    async def _api_releases(self, pfad: str) -> list[Release]:
+        """Releases ueber die API, neueste zuerst, ohne Entwuerfe.
+
+        Die Anhaenge folgen derselben Regel wie beim Katalog: nennt die
+        ``hacs.json`` ein ``zip_release``, zaehlt genau dieses ZIP; nennt
+        sie eine Einzeldatei, wird die gepackt; sonst stehen alle ZIPs
+        da, und bei mehr als einem nimmt die Installation das
+        Quellarchiv statt zu raten.
+        """
+        voll = github_pfad(pfad)
+        roh = await self._api(f"/repos/{voll}/releases", {"per_page": str(API_RELEASES)})
+        if not isinstance(roh, list):
+            return []
+        liste = [
+            r
+            for r in roh
+            if isinstance(r, dict) and r.get("tag_name") and not r.get("draft")
+        ]
+        if not liste:
+            return []
+        hacs = await self._hacs_json(voll, str(liste[0]["tag_name"]))
+        datei = str(hacs.get("filename") or "")
+        ergebnis: list[Release] = []
+        for r in liste:
+            tag = str(r["tag_name"])
+            adresse = (
+                f"https://github.com/{voll}/releases/download/{quote(tag, safe='/')}/"
+            )
+            zips = {
+                str(a["name"]): adresse + quote(str(a["name"]))
+                for a in (r.get("assets") or ())
+                if isinstance(a, dict)
+                and str(a.get("name") or "").lower().endswith(".zip")
+                and "/" not in str(a.get("name"))
+            }
+            if hacs.get("zip_release") and datei.lower().endswith(".zip"):
+                anhaenge = {datei: adresse + quote(datei)}
+            elif datei and not hacs.get("zip_release"):
+                anhaenge = {
+                    datei + ".zip": adresse + PurePosixPath(datei).name + _EINZELDATEI
+                }
+            else:
+                anhaenge = zips
+            ergebnis.append(
+                Release(
+                    tag=tag,
+                    name=str(r.get("name") or tag),
+                    beschreibung=str(r.get("body") or ""),
+                    veroeffentlicht_am=str(r.get("published_at") or ""),
+                    vorabversion=bool(r.get("prerelease")),
+                    anhaenge=anhaenge,
+                )
+            )
+        return ergebnis
 
     async def identitaet(self, pfad: str) -> RepositoryIdentity:
         info = await self.repository(pfad)
@@ -355,6 +493,8 @@ class HacsKatalogForge:
         tut dasselbe (es ist der Anhang, den die Installation zuerst
         nimmt). Sonst bleibt das Quellarchiv des Tags.
         """
+        if not await self._im_katalog(pfad):
+            return await self._api_releases(pfad)
         _, zeile, _ = await self._zeile(pfad)
         tag = str(zeile.get("last_version") or "")
         if not tag:
@@ -386,13 +526,35 @@ class HacsKatalogForge:
         ]
 
     async def tags(self, pfad: str) -> list[str]:
-        """Der Katalog kennt keine Tags ausser der letzten Version."""
-        return []
+        """Der Katalog kennt keine Tags ausser der letzten Version.
+
+        Eigene Repositories fragen die API: eine Seite, hoechstens 100.
+        """
+        if await self._im_katalog(pfad):
+            return []
+        roh = await self._api(f"/repos/{github_pfad(pfad)}/tags", {"per_page": "100"})
+        if not isinstance(roh, list):
+            return []
+        return [str(t["name"]) for t in roh if isinstance(t, dict) and t.get("name")]
 
     async def zweig_stand(self, pfad: str, zweig: str) -> Commit:
-        raise ForgeFehler(
-            "Den Entwicklermodus gibt es fuer den HACS-Katalog nicht -- "
-            "er braeuchte die GitHub-API"
+        if await self._im_katalog(pfad):
+            raise ForgeFehler(
+                "Den Entwicklermodus gibt es fuer den HACS-Katalog nicht -- "
+                "er braeuchte die GitHub-API"
+            )
+        roh = await self._api(
+            f"/repos/{github_pfad(pfad)}/commits/{quote(zweig, safe='')}"
+        )
+        if not isinstance(roh, dict) or not roh.get("sha"):
+            raise NichtGefunden(f"Zweig {zweig} gibt es in {pfad} nicht")
+        commit = roh.get("commit") if isinstance(roh.get("commit"), dict) else {}
+        autor = commit.get("committer")
+        autor = autor if isinstance(autor, dict) else {}
+        return Commit(
+            sha=str(roh["sha"]),
+            datum=str(autor.get("date") or ""),
+            nachricht=str(commit.get("message") or "").split("\n", 1)[0],
         )
 
     # -- Inhalte ------------------------------------------------------

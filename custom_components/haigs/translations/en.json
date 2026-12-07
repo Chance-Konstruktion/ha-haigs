@@ -44,6 +44,7 @@
           "abstand": "Heartbeat interval",
           "entwickler": "Developer mode",
           "repository": "Add a custom repository",
+          "github_token": "GitHub token (optional)",
           "eintraege": "Watched repositories",
           "katalog": "Show official HACS repositories",
           "sprache": "Language"
@@ -67,6 +68,13 @@
         "description": "{name} on {host}. Topics: {themen}",
         "data": {
           "kategorie": "Category of the repository"
+        }
+      },
+      "github_token": {
+        "title": "GitHub token",
+        "description": "Without a token GitHub allows 60 requests per hour, which is enough for a handful of your own GitHub repositories. A token raises the limit to 5000. A fine-grained token with read-only access to public repositories is enough. It is only sent to api.github.com. Leave the field empty to remove a saved token.",
+        "data": {
+          "token": "Token (empty = remove)"
         }
       },
       "eintraege": {
@@ -105,6 +113,7 @@
       "nicht_gefunden": "No project there -- {grund}",
       "verbindung_fehlgeschlagen": "Connection failed -- {grund}",
       "host_nicht_erreichbar": "Instance unreachable -- {grund}",
+      "ratenlimit": "GitHub's request limit is used up; try again after {zeit} UTC, or set a GitHub token in the options",
       "bereits_vorhanden": "Already watched -- {grund}",
       "kategorie_unbekannt": "Unknown category -- {grund}",
       "nicht_bereit": "The integration is not ready; try again shortly",

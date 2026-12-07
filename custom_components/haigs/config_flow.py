@@ -63,7 +63,7 @@ from .const import (
     sprache_von,
     token_host_mit_schema,
 )
-from .core.forge import ForgeFehler, NichtGefunden, RepositoryInfo
+from .core.forge import ForgeFehler, NichtGefunden, Ratenlimit, RepositoryInfo
 from .core.hacs_katalog_forge import KATALOG_HOST
 from .core.http_aiohttp import AiohttpClient
 from .core.identity import FORGEJO, GITEA, GITHUB, GITLAB, RepositoryIdentity
@@ -383,8 +383,17 @@ class HaigsOptionen(config_entries.OptionsFlow):
         self, benutzereingabe: dict[str, Any] | None = None
     ) -> FlowResult:
         if self._eintrag.data.get(CONF_PROVIDER) == GITHUB:
-            # Der Katalog kennt weder Entwicklermodus noch freie Adressen.
-            optionen = ["abstand", "katalog", "eintraege", "sprache"]
+            # Der Katalog kennt keinen Entwicklermodus. Eigene Adressen
+            # gehen seit Issue #38 ueber die GitHub-API, mit optionalem
+            # Token gegen die Grenze von 60 Abfragen die Stunde.
+            optionen = [
+                "abstand",
+                "repository",
+                "github_token",
+                "katalog",
+                "eintraege",
+                "sprache",
+            ]
         else:
             optionen = [
                 "abstand",
@@ -552,6 +561,9 @@ class HaigsOptionen(config_entries.OptionsFlow):
         else:
             try:
                 info = await laufzeit.forge.repository(pfad)
+            except Ratenlimit as fehlgeschlag:
+                fehler["base"] = "ratenlimit"
+                platzhalter["zeit"] = fehlgeschlag.frei_ab or "?"
             except NichtGefunden as fehlgeschlag:
                 fehler["base"] = "nicht_gefunden"
                 platzhalter["grund"] = str(fehlgeschlag)
@@ -636,6 +648,34 @@ class HaigsOptionen(config_entries.OptionsFlow):
             data_schema=schema,
             errors=fehler,
             description_placeholders=platzhalter,
+        )
+
+    # -- GitHub-Token (Issue #38) --------------------------------------
+    async def async_step_github_token(
+        self, benutzereingabe: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Optionales GitHub-Token: hebt die Grenze von 60 auf 5000 Abfragen.
+
+        Es reist nur zu ``api.github.com`` (siehe ``GITHUB_TOKEN_HOST``).
+        Ein leeres Feld entfernt ein gespeichertes Token. Der Eintrag
+        laedt danach neu, damit der HTTP-Zugang das Token kennt.
+        """
+        if benutzereingabe is not None:
+            token = str(benutzereingabe.get(CONF_TOKEN) or "").strip()
+            self.hass.config_entries.async_update_entry(
+                self._eintrag, data={**self._eintrag.data, CONF_TOKEN: token}
+            )
+            self.hass.config_entries.async_schedule_reload(self._eintrag.entry_id)
+            return self.async_create_entry(title="", data=dict(self._eintrag.options))
+        return self.async_show_form(
+            step_id="github_token",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(CONF_TOKEN, default=""): TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.PASSWORD)
+                    )
+                }
+            ),
         )
 
     # -- Bahn M3: Eintraege verwalten -----------------------------------

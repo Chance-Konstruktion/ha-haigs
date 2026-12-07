@@ -44,6 +44,7 @@
           "abstand": "Intervalle de vérification",
           "entwickler": "Mode développeur",
           "repository": "Ajouter un dépôt personnalisé",
+          "github_token": "Jeton GitHub (facultatif)",
           "eintraege": "Dépôts suivis",
           "katalog": "Afficher les dépôts HACS officiels",
           "sprache": "Langue"
@@ -67,6 +68,13 @@
         "description": "{name} sur {host}. Topics : {themen}",
         "data": {
           "kategorie": "Catégorie du dépôt"
+        }
+      },
+      "github_token": {
+        "title": "Jeton GitHub",
+        "description": "Sans jeton, GitHub autorise 60 requêtes par heure, ce qui suffit pour quelques dépôts GitHub personnels. Un jeton porte la limite à 5000. Un jeton à granularité fine avec un accès en lecture seule aux dépôts publics suffit. Il n'est envoyé qu'à api.github.com. Laissez le champ vide pour supprimer un jeton enregistré.",
+        "data": {
+          "token": "Jeton (vide = supprimer)"
         }
       },
       "eintraege": {
@@ -105,6 +113,7 @@
       "nicht_gefunden": "Aucun projet à cette adresse -- {grund}",
       "verbindung_fehlgeschlagen": "Échec de la connexion -- {grund}",
       "host_nicht_erreichbar": "Instance injoignable -- {grund}",
+      "ratenlimit": "La limite de requêtes de GitHub est atteinte ; réessayez après {zeit} UTC ou définissez un jeton GitHub dans les options",
       "bereits_vorhanden": "Déjà suivi -- {grund}",
       "kategorie_unbekannt": "Catégorie inconnue -- {grund}",
       "nicht_bereit": "L'intégration n'est pas prête ; réessayez dans un instant",

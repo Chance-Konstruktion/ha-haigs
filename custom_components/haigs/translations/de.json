@@ -44,6 +44,7 @@
           "abstand": "Herzschlag-Abstand",
           "entwickler": "Entwicklermodus",
           "repository": "Custom Repository hinzufügen",
+          "github_token": "GitHub-Token (optional)",
           "eintraege": "Beobachtete Repositories",
           "katalog": "Offizielle HACS-Repos anzeigen",
           "sprache": "Sprache"
@@ -67,6 +68,13 @@
         "description": "{name} auf {host}. Topics: {themen}",
         "data": {
           "kategorie": "Kategorie des Repository"
+        }
+      },
+      "github_token": {
+        "title": "GitHub-Token",
+        "description": "Ohne Token erlaubt GitHub 60 Abfragen pro Stunde, das reicht für eine Handvoll eigener GitHub-Repositories. Ein Token hebt die Grenze auf 5000. Ein feingranulares Token mit reinem Lesezugriff auf öffentliche Repositories genügt. Es wird nur an api.github.com gesendet. Ein leeres Feld entfernt ein gespeichertes Token.",
+        "data": {
+          "token": "Token (leer = entfernen)"
         }
       },
       "eintraege": {
@@ -105,6 +113,7 @@
       "nicht_gefunden": "Dort liegt kein Projekt -- {grund}",
       "verbindung_fehlgeschlagen": "Verbindung fehlgeschlagen -- {grund}",
       "host_nicht_erreichbar": "Instanz nicht erreichbar -- {grund}",
+      "ratenlimit": "Die Abfragegrenze von GitHub ist erreicht; ab {zeit} UTC wieder versuchen oder in den Optionen ein GitHub-Token hinterlegen",
       "bereits_vorhanden": "Bereits beobachtet -- {grund}",
       "kategorie_unbekannt": "Unbekannte Kategorie -- {grund}",
       "nicht_bereit": "Die Integration ist gerade nicht bereit; gleich nochmal versuchen",
