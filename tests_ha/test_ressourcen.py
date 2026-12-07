@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -33,7 +34,9 @@ WEG = "www/community/lovelace-karte"
 
 def karte_ablegen(hass: HomeAssistant, *namen: str) -> Path:
     ordner = Path(hass.config.config_dir) / WEG
-    ordner.mkdir(parents=True, exist_ok=True)
+    # Die Tests teilen sich den Konfigurationsordner: Reste weg.
+    shutil.rmtree(ordner, ignore_errors=True)
+    ordner.mkdir(parents=True)
     for name in namen:
         (ordner / name).write_text("x", encoding="utf-8")
     return ordner
