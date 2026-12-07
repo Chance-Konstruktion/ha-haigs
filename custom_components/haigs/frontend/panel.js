@@ -215,12 +215,110 @@ const TEXTE = {
     erste_instanz: "Set up the first instance",
     instanz_verwalten: "Open instance — interval, custom repositories, remove",
   },
+  fr: {
+    titel: "HAIGS",
+    suche: "Rechercher ou aller à …",
+    aktualisieren: "Actualiser la liste",
+    neu_knopf: "Ajouter",
+    sortierung: "Trier par",
+    sort: { name: "Nom", sterne: "Étoiles", datum: "Date" },
+    anzahl: (n) => `${n} dépôt${n === 1 ? "" : "s"}`,
+    abschnitte: {
+      aktualisierbar: "À mettre à jour",
+      installiert: "Installés",
+      neu: "Nouveaux",
+      downloadbar: "Téléchargeables",
+    },
+    abschnittstexte: {
+      aktualisierbar: "Une version plus récente est parue",
+      installiert: "Téléchargés et à jour",
+      neu: "Ce que la recherche ci-dessus a trouvé — pas encore ajouté",
+      downloadbar: "Suivis, mais rien de téléchargé",
+    },
+    abschnitte_leer: {
+      aktualisierbar: "Rien à faire — tout est à jour.",
+      installiert: "Rien de téléchargé pour l'instant.",
+      neu: "Aucun résultat — recherchez ci-dessus et appuyez sur Entrée.",
+      downloadbar: "Aucun dépôt suivi sans téléchargement.",
+    },
+    stand: "état du",
+    suche_hinweis: "Filtre pendant la saisie — Entrée interroge toutes les instances",
+    hinzufuegen: "Ajouter",
+    entfernen: "Retirer",
+    deinstallieren: "Désinstaller",
+    installieren: "Installer",
+    update_install: "Mettre à jour",
+    details: "Détails",
+    zurueck: "Retour",
+    instanzen_leer: "Aucune instance configurée — configurez-en d'abord une.",
+    installiert_label: "installée",
+    neueste_label: "dernière",
+    vorab: "pré-version",
+    readme: "Description",
+    readme_fehlt: "Ce projet n'a pas de description lisible.",
+    releases: "Releases",
+    keine_releases: "Aucune release — les tags servent de repli.",
+    repository: "Dépôt",
+    tickets: "Tickets",
+    releases_link: "Releases",
+    sterne_ein: "étoile",
+    sterne_viele: "étoiles",
+    kategorie: "Catégorie",
+    schon_da: "déjà dans la liste",
+    entfernt_hinweis: "Seulement le suivi — les fichiers restent en place (désinstaller est un bouton à part).",
+    entfernen_frage: (name) => `Retirer ${name} ? Les fichiers installés restent en place.`,
+    deinstalliert_hinweis:
+      "Supprime les fichiers installés — pour les intégrations, le redémarrage nécessaire apparaît dans le centre de réparation.",
+    deinstallieren_frage: (name) =>
+      `Désinstaller ${name} ? Les fichiers installés seront supprimés.`,
+    zustand: {
+      neustart: "Redémarrage nécessaire",
+      nicht_geladen: "Non chargée — consultez le journal",
+      eingerichtet: "Configurée",
+      hinzufuegen: "Configurer dans Appareils et services",
+      yaml: "Configuration via configuration.yaml",
+      ungewiss: "Chemin inconnu — réinstaller",
+    },
+    zustand_titel: {
+      neustart:
+        "Home Assistant ne charge les intégrations qu'au démarrage — Paramètres → Système → Redémarrer",
+      nicht_geladen:
+        "Le dossier est en place, mais Home Assistant n'a pas chargé l'intégration — le journal (Paramètres → Système → Journaux) indique pourquoi",
+      eingerichtet: "L'intégration est configurée — sa carte se trouve dans Appareils et services",
+      hinzufuegen:
+        "Ouvre Appareils et services — choisissez « Ajouter une intégration » et cherchez le domaine",
+      yaml: "Cette intégration n'a pas d'assistant de configuration — ajoutez « domain: » dans configuration.yaml",
+      ungewiss: "Installée avant M4b — aucun chemin enregistré",
+    },
+    fehler: {
+      unbekannte_instanz: "Cette instance n'est pas (plus) configurée.",
+      nicht_gefunden: "Dépôt introuvable — vérifiez l'adresse.",
+      forge_fehler: "L'instance n'a pas répondu correctement.",
+      bereits_vorhanden: "Ce dépôt est déjà dans la liste.",
+      kategorie_unbekannt: "Catégorie inconnue.",
+      nicht_mehr_da: "Déjà retiré.",
+      homeassistant_error: "Home Assistant a signalé une erreur.",
+      sonst: "Une erreur s'est produite.",
+    },
+    scan_laeuft: "Recherche …",
+    frisch_laeuft: "nouvelle vérification …",
+    fuss_zeile: "Conçu pour la liberté — votre forge, vos règles.",
+    lade_titel: "Chargement …",
+    lade_text: "L'inventaire arrive depuis le cache — un instant.",
+    detail_lade_text: "Récupération des métadonnées, de la description et des releases.",
+    instanzen_titel: "Instances",
+    instanz_hinzufuegen: "Ajouter une instance",
+    erste_instanz: "Configurer la première instance",
+    instanz_verwalten: "Ouvrir l'instance — intervalle, dépôts personnalisés, retrait",
+  },
 };
 
-/** Sprache der Bedienung -- Deutsch, sonst Englisch. */
+/** Sprache der Bedienung -- Deutsch, Franzoesisch (ha-haigs#5), sonst Englisch. */
 function sprache(hass) {
-  const code = (hass && hass.locale && hass.locale.language) || "en";
-  return String(code).toLowerCase().startsWith("de") ? "de" : "en";
+  const code = String((hass && hass.locale && hass.locale.language) || "en").toLowerCase();
+  if (code.startsWith("de")) return "de";
+  if (code.startsWith("fr")) return "fr";
+  return "en";
 }
 
 /** Flieht jedes Zeichen, das Markup werden koennte. */
@@ -700,6 +798,14 @@ const LADEN_TEXTE = {
       "Noch keine Quelle eingerichtet. Füge eine GitLab-, Forgejo- oder Gitea-Instanz hinzu.",
     ueber_text:
       "HAIGS bringt Integrationen, Karten und Themes aus selbst gehosteten Git-Schmieden nach Home Assistant – GitLab, Forgejo und Gitea, so viele Instanzen du willst. Kein Fork von HACS, sondern ein eigenes Zuhause daneben.",
+    version_waehlen: "Zu installierende Version",
+    version_neueste: (v) => `${v} (neueste)`,
+    version_vorab: "Vorabversion",
+    versionen_lade: "Versionen werden geladen …",
+    dialog_uebernehmen: (n) => `${n} übernehmen?`,
+    dialog_uebernehmen_text: (p) =>
+      `${p} existiert schon und wurde nicht von HAIGS installiert (Handinstallation oder Marketplace). HAIGS kann den Ordner durch die gewählte Version ersetzen und ab dann verwalten. Der jetzige Inhalt des Ordners wird überschrieben.`,
+    uebernehmen: "Übernehmen und installieren",
   },
   en: {
     titel: "HAIGS",
@@ -775,6 +881,97 @@ const LADEN_TEXTE = {
       "No source set up yet. Add a GitLab, Forgejo or Gitea instance.",
     ueber_text:
       "HAIGS brings integrations, cards and themes from self-hosted Git forges into Home Assistant – GitLab, Forgejo and Gitea, as many instances as you like. Not a fork of HACS, but a home of its own right next to it.",
+    version_waehlen: "Version to install",
+    version_neueste: (v) => `${v} (latest)`,
+    version_vorab: "pre-release",
+    versionen_lade: "Loading versions …",
+    dialog_uebernehmen: (n) => `Take over ${n}?`,
+    dialog_uebernehmen_text: (p) =>
+      `${p} already exists and was not installed by HAIGS (manual installation or Marketplace). HAIGS can replace it with the selected version and manage it from then on. The current content of that folder will be overwritten.`,
+    uebernehmen: "Take over and install",
+  },
+  fr: {
+    titel: "HAIGS",
+    suche: "Rechercher",
+    spalte_name: "Nom du dépôt",
+    spalte_quelle: "Source",
+    spalte_sterne: "Étoiles",
+    spalte_downloads: "Téléchargements",
+    spalte_aktivitaet: "Activité",
+    spalte_typ: "Type",
+    spalte_status: "Statut",
+    spalte_installiert: "Version installée",
+    spalte_verfuegbar: "Version disponible",
+    gruppen: {
+      aktualisierbar: "Mise à jour en attente",
+      installiert: "Téléchargés",
+      neu: "Nouveaux",
+      downloadbar: "Disponibles au téléchargement",
+    },
+    typen: {
+      integration: "Intégration",
+      plugin: "Tableau de bord",
+      theme: "Thème",
+      template: "Modèle",
+      appdaemon: "AppDaemon",
+      python_script: "Script Python",
+    },
+    filter_typ: "Type",
+    filter_quelle: "Source",
+    filter_heruntergeladen: "Téléchargés",
+    nur_heruntergeladen: "Téléchargés uniquement",
+    keine_daten: "Aucun dépôt trouvé",
+    herunterladen: "Télécharger",
+    aktualisieren: "Mettre à jour",
+    erneut: "Retélécharger",
+    entfernen: "Retirer",
+    deinstallieren: "Désinstaller",
+    repo_oeffnen: "Ouvrir le dépôt",
+    tickets_oeffnen: "Ouvrir les tickets",
+    releases_oeffnen: "Ouvrir les releases",
+    informationen_neu: "Actualiser les informations",
+    liste_neu: "Actualiser la liste",
+    instanz_neu: "Ajouter une source",
+    instanzen: "Sources",
+    ueber: "À propos de HAIGS",
+    benutzerdefiniert: "Dépôts personnalisés",
+    repository_adresse: "Dépôt",
+    hinzufuegen: "Ajouter",
+    adresse_ungueltig: "Ce n'est pas une adresse de dépôt – format attendu : https://hôte/groupe/projet.",
+    quelle_fehlt: (h) => `${h} n'est pas encore une source – configurez-la d'abord via « Ajouter une source ».`,
+    abbrechen: "Annuler",
+    version: "Version",
+    dialog_download: (n) => `Télécharger ${n} ?`,
+    dialog_download_text: (v, h) =>
+      `La version ${v} sera téléchargée depuis ${h} et placée dans custom_components.`,
+    dialog_entfernen: (n) => `Retirer ${n} ?`,
+    dialog_entfernen_text:
+      "Les fichiers sont supprimés et le dépôt quitte la liste des téléchargements.",
+    neustart_noetig: "Redémarrage nécessaire",
+    neustart_text: "Home Assistant ne charge les nouvelles intégrations qu'au démarrage.",
+    neustart_knopf: "Redémarrer",
+    einrichten: "Configurer",
+    readme_fehlt: "Ce dépôt n'a pas de README.",
+    entwicklermodus: "Mode développeur",
+    entwicklermodus_titel: "Cette source charge le dernier état de la branche par défaut au lieu des releases",
+    dialog_download_zweig: (v, h) =>
+      `Mode développeur : l'état ${v} de la branche par défaut sera téléchargé depuis ${h} – non testé, tout frais du dernier push.`,
+    kein_release: "Pas encore de release – dès que le dépôt en publie une, vous pourrez la télécharger ici.",
+    lade: "Chargement …",
+    erfolg_download: (n) => `${n} a été téléchargé.`,
+    erfolg_entfernt: (n) => `${n} a été retiré.`,
+    keine_instanz:
+      "Aucune source configurée. Ajoutez une instance GitLab, Forgejo ou Gitea.",
+    ueber_text:
+      "HAIGS apporte des intégrations, des cartes et des thèmes depuis des forges Git auto-hébergées dans Home Assistant – GitLab, Forgejo et Gitea, autant d'instances que vous voulez. Pas un fork de HACS, mais une maison à part, juste à côté.",
+    version_waehlen: "Version à installer",
+    version_neueste: (v) => `${v} (dernière)`,
+    version_vorab: "pré-version",
+    versionen_lade: "Chargement des versions …",
+    dialog_uebernehmen: (n) => `Reprendre ${n} ?`,
+    dialog_uebernehmen_text: (p) =>
+      `${p} existe déjà et n'a pas été installé par HAIGS (installation manuelle ou Marketplace). HAIGS peut le remplacer par la version choisie et le gérer ensuite. Le contenu actuel de ce dossier sera écrasé.`,
+    uebernehmen: "Reprendre et installer",
   },
 };
 
@@ -905,6 +1102,15 @@ class HaigsPanel extends HTMLElement {
     this._kinder_hass();
     if (erste) {
       this._start();
+      // ha-haigs#5: die Fehlertexte (Abschnitt exceptions) in der Sprache
+      // des Nutzers -- das Backend schickt Schluessel und Platzhalter mit.
+      if (typeof hass.loadBackendTranslation === "function") {
+        Promise.resolve(hass.loadBackendTranslation("exceptions", "haigs"))
+          .then((lokal) => {
+            this._lokal_fehler = typeof lokal === "function" ? lokal : null;
+          })
+          .catch(() => {});
+      }
     }
   }
 
@@ -1065,7 +1271,20 @@ class HaigsPanel extends HTMLElement {
   _fehlertext(fehler) {
     const alt = TEXTE[sprache(this._hass)] || TEXTE.en;
     const code = fehler && fehler.code;
+    if (fehler && fehler.translation_key && fehler.translation_domain === "haigs") {
+      const lokal = this._lokal_fehler || (this._hass && this._hass.localize);
+      const text =
+        lokal &&
+        lokal(
+          "component.haigs.exceptions." + fehler.translation_key + ".message",
+          fehler.translation_placeholders || {}
+        );
+      if (text) return text;
+    }
     if (code && alt.fehler[code] !== undefined) return alt.fehler[code];
+    // ha-haigs#5: Fehler mit eigenem Schluessel bringen ihre Meldung schon
+    // in der Sprache des Systems mit (Abschnitt exceptions) -- so wie sie ist.
+    if (code && fehler.message) return fehler.message;
     if (fehler && fehler.message) return alt.fehler.sonst + " (" + fehler.message + ")";
     return alt.fehler.sonst;
   }
@@ -1643,7 +1862,12 @@ class HaigsPanel extends HTMLElement {
 
   _dialog_zeigen(titel, text, knopf_text, aktion, warnung) {
     const t = this._t;
-    const zu = () => this._dialogplatz.replaceChildren();
+    // Nur DIESEN Dialog schliessen: eine Aktion darf einen Folgedialog
+    // oeffnen (ha-haigs#5: «Übernehmen?» nach einem belegten Ordner).
+    let dlg = null;
+    const zu = () => {
+      if (dlg && this._dialogplatz.contains(dlg)) this._dialogplatz.replaceChildren();
+    };
     const knopf = knoten(
       "button",
       { class: "hl-dlg-knopf" + (warnung ? " hl-warnung" : " hl-primaer") },
@@ -1658,7 +1882,7 @@ class HaigsPanel extends HTMLElement {
         zu();
       }
     });
-    const dlg = knoten(
+    dlg = knoten(
       "div",
       { class: "hl-dlg-grund", onclick: (ev) => ev.target === ev.currentTarget && zu() },
       knoten(
@@ -1680,14 +1904,58 @@ class HaigsPanel extends HTMLElement {
   _frage_download(z) {
     const t = this._t;
     const name = (z.anzeige || "").split("/").pop();
+    const zweig = !!this._entwicklung[z.host];
+    // ha-haigs#5: jede Version waehlbar -- Standard bleibt die neueste.
+    // "" heisst "die neueste" (der Server nimmt dann den Fund).
+    let gewaehlt = "";
+    const wahl = knoten("select", { class: "hl-dlg-wahl", disabled: true });
+    wahl.append(knoten("option", { value: "" }, t.version_neueste(z.neueste || "—")));
+    const beschreibung = (v) =>
+      zweig && !v
+        ? t.dialog_download_zweig(z.neueste || "—", z.host)
+        : t.dialog_download_text(v || z.neueste || "—", z.host);
+    const satz = knoten("div", {}, beschreibung(""));
+    wahl.addEventListener("change", () => {
+      gewaehlt = wahl.value;
+      satz.textContent = beschreibung(gewaehlt);
+    });
+    const hinweis = knoten("div", { class: "hl-dlg-wahl-hinweis" }, t.versionen_lade);
+    const inhalt = knoten(
+      "div",
+      {},
+      satz,
+      knoten("label", { class: "hl-dlg-wahl-titel" }, t.version_waehlen, wahl),
+      hinweis
+    );
     this._dialog_zeigen(
       t.dialog_download(name),
-      this._entwicklung[z.host]
-        ? t.dialog_download_zweig(z.neueste || "—", z.host)
-        : t.dialog_download_text(z.neueste || "—", z.host),
+      inhalt,
       z.installiert && z.installiert !== z.neueste ? t.aktualisieren : t.herunterladen,
-      () => this._herunterladen(z)
+      () => this._herunterladen(z, gewaehlt || null)
     );
+    this._versionen_laden(z, wahl, hinweis);
+  }
+
+  /** Die Release-Liste fuer die Versionswahl -- dieselbe wie in der Detailansicht. */
+  async _versionen_laden(z, wahl, hinweis) {
+    const t = this._t;
+    let releases = [];
+    try {
+      const vorhanden = this._detail && this._detail.zeile.id === z.id && this._detail.daten;
+      const daten =
+        vorhanden || (await this._hass.callWS({ type: "haigs/detail", host: z.host, pfad: z.pfad || z.full_name }));
+      releases = (daten && daten.releases) || [];
+    } catch (_fehler) {
+      releases = [];
+    }
+    const ohne_v = (v) => String(v || "").replace(/^[vV](?=\d)/, "");
+    for (const r of releases) {
+      if (!r.tag || ohne_v(r.tag) === ohne_v(z.neueste)) continue;
+      const etikett = r.tag + (r.vorabversion ? " (" + t.version_vorab + ")" : "");
+      wahl.append(knoten("option", { value: r.tag }, etikett));
+    }
+    wahl.disabled = wahl.options.length < 2;
+    hinweis.remove();
   }
 
   _frage_entfernen(z) {
@@ -1819,7 +2087,7 @@ class HaigsPanel extends HTMLElement {
     this._dialog_zeigen(t.ueber, t.ueber_text + " " + alt.fuss_zeile, "OK", async () => {});
   }
 
-  async _herunterladen(z) {
+  async _herunterladen(z, version = null, uebernehmen = false) {
     const t = this._t;
     this._beschaeftigt = true;
     try {
@@ -1835,9 +2103,30 @@ class HaigsPanel extends HTMLElement {
         }
       }
       if (!eintrag || !eintrag.entity_id) throw new Error("update-Entity fehlt");
-      await this._hass.callService("update", "install", { entity_id: eintrag.entity_id });
+      // ha-haigs#5: der eigene Befehl traegt Version und Uebernehmen;
+      // installiert wird ueber dieselbe update-Entity wie update.install.
+      await this._hass.callWS({
+        type: "haigs/installieren",
+        storage_key: eintrag.storage_key,
+        version: version,
+        uebernehmen: uebernehmen,
+      });
       this._melde(t.erfolg_download((z.anzeige || "").split("/").pop()));
     } catch (fehler) {
+      if (fehler && fehler.code === "ordner_belegt" && !uebernehmen) {
+        // Belegter Zielordner (Handinstallation, Marketplace): nur auf
+        // ausdrueckliche Bestaetigung ersetzen. Die Meldung traegt den Weg.
+        const name = (z.anzeige || "").split("/").pop();
+        this._beschaeftigt = false;
+        this._dialog_zeigen(
+          t.dialog_uebernehmen(name),
+          t.dialog_uebernehmen_text(fehler.message || name),
+          t.uebernehmen,
+          () => this._herunterladen(z, version, true),
+          true
+        );
+        return;
+      }
       this._melde(this._fehlertext(fehler));
     }
     this._beschaeftigt = false;
@@ -2004,6 +2293,9 @@ const LADEN_STIL = `
   .hl-feld:focus { outline: 2px solid var(--primary-color); outline-offset: -1px; }
   .hl-dlg-fehler { color: var(--error-color); min-height: 20px; margin-top: 8px; font-size: 14px; }
   .hl-dlg-text { color: var(--secondary-text-color); line-height: 20px; }
+  .hl-dlg-wahl-titel { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; font-size: 12px; color: var(--secondary-text-color); }
+  .hl-dlg-wahl { font: inherit; font-size: 14px; padding: 8px; border-radius: 8px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); }
+  .hl-dlg-wahl-hinweis { margin-top: 6px; font-size: 12px; }
   .hl-dlg-knoepfe { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
   .hl-dlg-knopf {
     min-width: 64px; height: 40px; padding: 0 16px;

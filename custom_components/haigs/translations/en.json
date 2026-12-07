@@ -141,5 +141,64 @@
       "title": "Restart required: {name}",
       "description": "{aktion} of version {version} is in place as files — but Home Assistant loads integrations only at startup. A restart makes the change take effect; this hint then clears itself."
     }
+  },
+  "exceptions": {
+    "kein_stand": {
+      "message": "Nothing to install -- the last update check failed"
+    },
+    "version_unbekannt": {
+      "message": "Version {version} does not exist in {repository}"
+    },
+    "installation_fehlgeschlagen": {
+      "message": "Installation failed: {grund}"
+    },
+    "kein_zip": {
+      "message": "The archive is not a ZIP file; a release asset that is not a ZIP is not installed"
+    },
+    "archiv_abgewiesen": {
+      "message": "The archive was rejected before reading: {grund}"
+    },
+    "metadaten_zu_gross": {
+      "message": "{datei} exceeds the metadata limit of {grenze} bytes"
+    },
+    "domain_mehrfach": {
+      "message": "The integration {domain} appears more than once in the archive: {orte}"
+    },
+    "domain_passt_nicht": {
+      "message": "The archive announces custom_components/{ordner}/, which does not match the domain {domain} -- folder name and manifest.json must agree"
+    },
+    "manifest_fehlt": {
+      "message": "manifest.json is missing from the archive or appears more than once -- without it Home Assistant does not know the integration"
+    },
+    "manifest_untauglich": {
+      "message": "manifest.json is not usable: {grund}"
+    },
+    "manifest_ohne_domain": {
+      "message": "manifest.json does not name a domain"
+    },
+    "datei_belegt": {
+      "message": "{datei} already exists and does not belong to this installation -- remove the other installation first or rename the file"
+    },
+    "dateisystem_versagt": {
+      "message": "The file system failed while writing into {ordner}: {grund}"
+    },
+    "ordner_belegt": {
+      "message": "{pfad} already exists with content that was not installed by HAIGS (manual installation or Marketplace). HAIGS does not overwrite it silently: use \"Take over and install\" in the HAIGS panel to replace it."
+    },
+    "hacs_json_kaputt": {
+      "message": "hacs.json is not valid JSON: {grund}"
+    },
+    "pfad_untauglich": {
+      "message": "Unusable installed path: {pfad} -- uninstalling only touches known category folders"
+    },
+    "nichts_installiert": {
+      "message": "Nothing installed under {pfad} -- already removed?"
+    },
+    "geteilte_wurzel": {
+      "message": "{pfad} is shared by several installations -- without a recorded file list it is not removed; reinstall once, then it can be removed cleanly"
+    },
+    "ziel_unbeweglich": {
+      "message": "The target cannot be moved away: {grund}"
+    }
   }
 }

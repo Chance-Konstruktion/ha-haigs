@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Any
 
@@ -190,6 +190,10 @@ class Laufzeit:
     ablage: Ablage
     eintraege: Eintraege
     lager: Lager | None = None
+    #: ha-haigs#5: die update-Entities je storage_key -- der Befehl
+    #: ``haigs/installieren`` (Versionswahl, Uebernehmen) greift ueber
+    #: sie, damit es nur EINEN Installationsweg gibt.
+    update_entities: dict = field(default_factory=dict)
 
 
 def _meldung_unlesbare_ablage(hass: HomeAssistant, host: str, anzahl: int) -> None:

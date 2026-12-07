@@ -49,6 +49,7 @@ from typing import TYPE_CHECKING, Any
 import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 
 from .aktualisierer import hole_aktualisierer
 from .const import DOMAIN
@@ -650,6 +651,75 @@ async def ws_gesehen(
 
 
 #: Alle Befehle dieser Datei -- ``__init__.py`` meldet sie der Reihe nach an.
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "haigs/installieren",
+        vol.Required("storage_key"): str,
+        vol.Optional("version"): vol.Any(str, None),
+        vol.Optional("uebernehmen", default=False): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_installieren(
+    hass: HomeAssistant,
+    connection: ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Eine bestimmte Version installieren -- auch ueber Fremdes (ha-haigs#5).
+
+    Derselbe Weg wie ``update.install`` (die Entity installiert), mit
+    zwei Zusaetzen, die der Dienst von Home Assistant nicht tragen kann:
+    ``version`` waehlt jedes Release (Downgrade), ``uebernehmen`` ersetzt
+    einen gefuellten Zielordner, der keiner Installation dieses Eintrags
+    gehoert -- nur auf ausdruecklichen Wunsch, das Panel fragt vorher.
+    Fehler kommen mit Schluessel (``ordner_belegt`` usw.) und der
+    Meldung in der Sprache des Systems.
+    """
+    schluessel = str(msg["storage_key"])
+    for laufzeit in _laufzeiten(hass).values():
+        entity = getattr(laufzeit, "update_entities", {}).get(schluessel)
+        if entity is None:
+            continue
+        try:
+            await entity.installiere(
+                msg.get("version") or None, uebernehmen=bool(msg["uebernehmen"])
+            )
+        except HomeAssistantError as fehlschlag:
+            code = fehlschlag.translation_key or "installation_fehlgeschlagen"
+            text = str(fehlschlag)
+            if code == "ordner_belegt":
+                # Das Panel fragt dann «Übernehmen?» und nennt den Ordner --
+                # die Meldung ist hier der Weg selbst, die Frage stellt es.
+                text = (fehlschlag.translation_placeholders or {}).get("pfad", text)
+            # Schluessel und Platzhalter reisen mit: das Panel setzt die
+            # Meldung in der Sprache des Nutzers zusammen (das Backend
+            # kennt nur seine eigene).
+            connection.send_error(
+                msg["id"],
+                code,
+                text,
+                translation_key=fehlschlag.translation_key,
+                translation_domain=fehlschlag.translation_domain,
+                translation_placeholders=fehlschlag.translation_placeholders,
+            )
+            return
+        connection.send_result(
+            msg["id"],
+            {
+                "installiert": entity.installed_version,
+                "entity_id": entity.entity_id,
+            },
+        )
+        return
+
+    connection.send_error(
+        msg["id"], "nicht_mehr_da", schluessel + " hat keine update-Entity"
+    )
+
+
 BEFEHLE = (
     ws_eintraege,
     ws_erneuern,
@@ -658,5 +728,6 @@ BEFEHLE = (
     ws_hinzufuegen,
     ws_entfernen,
     ws_deinstallieren,
+    ws_installieren,
     ws_gesehen,
 )

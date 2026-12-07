@@ -141,5 +141,64 @@
       "title": "Neustart noetig: {name}",
       "description": "{aktion} der Version {version} liegt als Dateien bereit -- Home Assistant laedt Integrationen aber nur beim Start. Ein Neustart macht die Aenderung wirksam; danach verschwindet dieser Hinweis von selbst."
     }
+  },
+  "exceptions": {
+    "kein_stand": {
+      "message": "Nichts zu installieren -- der letzte Lauf schlug fehl"
+    },
+    "version_unbekannt": {
+      "message": "Die Version {version} gibt es in {repository} nicht"
+    },
+    "installation_fehlgeschlagen": {
+      "message": "Installation fehlgeschlagen: {grund}"
+    },
+    "kein_zip": {
+      "message": "Das Archiv ist kein ZIP; ein Release-Anhang, der kein ZIP ist, wird nicht installiert"
+    },
+    "archiv_abgewiesen": {
+      "message": "Archiv vor dem Lesen abgewiesen: {grund}"
+    },
+    "metadaten_zu_gross": {
+      "message": "{datei} überschreitet das Metadatenlimit von {grenze} Bytes"
+    },
+    "domain_mehrfach": {
+      "message": "Die Integration {domain} liegt mehrfach im Archiv: {orte}"
+    },
+    "domain_passt_nicht": {
+      "message": "Im Archiv kündigt custom_components/{ordner}/ eine Integration an, die nicht zur Domain {domain} passt -- Ordnername und manifest.json müssen dasselbe sagen"
+    },
+    "manifest_fehlt": {
+      "message": "Die manifest.json fehlt im Archiv oder liegt mehrfach -- ohne sie kennt Home Assistant keine Integration"
+    },
+    "manifest_untauglich": {
+      "message": "manifest.json untauglich: {grund}"
+    },
+    "manifest_ohne_domain": {
+      "message": "Die manifest.json nennt keine Domain"
+    },
+    "datei_belegt": {
+      "message": "{datei} existiert schon und gehört nicht zu dieser Installation -- erst die andere Installation entfernen oder die Datei umbenennen"
+    },
+    "dateisystem_versagt": {
+      "message": "Das Dateisystem versagte beim Schreiben in {ordner}: {grund}"
+    },
+    "ordner_belegt": {
+      "message": "{pfad} existiert schon mit Inhalt, den HAIGS nicht installiert hat (Handinstallation oder Marketplace). HAIGS überschreibt ihn nicht still: im HAIGS-Panel „Übernehmen und installieren“ wählen, um ihn zu ersetzen."
+    },
+    "hacs_json_kaputt": {
+      "message": "Die hacs.json ist kein gültiges JSON: {grund}"
+    },
+    "pfad_untauglich": {
+      "message": "Untauglicher installierter Pfad: {pfad} -- die Deinstallation fasst nur bekannte Kategorie-Ordner an"
+    },
+    "nichts_installiert": {
+      "message": "Nichts installiert unter {pfad} -- schon entfernt?"
+    },
+    "geteilte_wurzel": {
+      "message": "{pfad} ist die geteilte Wurzel mehrerer Installationen -- ohne verzeichnete Dateiliste wird sie nicht entfernt; einmal neu installieren, dann lässt sie sich sauber entfernen"
+    },
+    "ziel_unbeweglich": {
+      "message": "Das Ziel lässt sich nicht wegbewegen: {grund}"
+    }
   }
 }

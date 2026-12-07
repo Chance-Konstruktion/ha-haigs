@@ -1,0 +1,204 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connecter HAIGS à une instance",
+        "description": "Adresse de l'instance et son fournisseur. « auto » interroge l'instance elle-même (deux ou trois petites requêtes) et convient aussi bien à gitlab.com, codeberg.org, gitea.com qu'aux serveurs auto-hébergés ; choisissez un fournisseur précis si la détection automatique ne peut pas trancher. L'hôte suffit ; un lien collé est réduit à l'hôte. Les instances publiques fonctionnent sans jeton, les privées demandent en général un jeton de lecture. Indiquez explicitement http:// pour une instance sans TLS ; le jeton est alors envoyé en clair. Ne désactivez « Vérifier le certificat TLS » que pour les instances avec un certificat auto-signé.",
+        "data": {
+          "host": "Hôte de l'instance",
+          "provider": "Fournisseur (auto = détecter)",
+          "token": "Jeton d'accès avec droit de lecture (facultatif)",
+          "verify_ssl": "Vérifier le certificat TLS",
+          "sprache": "Langue des attributs d'entité"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Renouveler le jeton d'accès de {host}",
+        "description": "Le jeton de cette instance manque ou ne fonctionne plus ({grund}). Saisissez un jeton avec droit de lecture ; l'hôte, le fournisseur et les réglages TLS restent inchangés.",
+        "data": {
+          "token": "Jeton d'accès avec droit de lecture"
+        }
+      }
+    },
+    "error": {
+      "token_reicht_nicht": "Jeton manquant ou insuffisant — {grund}",
+      "verbindung_fehlgeschlagen": "Échec de la connexion — {grund}",
+      "host_nicht_erreichbar": "Instance injoignable — {grund}",
+      "host_leer": "Veuillez indiquer un hôte",
+      "anbieter_unerkannt": "Aucun GitLab, Gitea ou Forgejo n'a répondu à cette adresse — choisissez le fournisseur à la main — {grund}",
+      "anbieter_unbekannt": "Ce fournisseur n'existe pas"
+    },
+    "abort": {
+      "already_configured": "Cette instance est déjà configurée",
+      "reauth_erfolgreich": "Jeton renouvelé ; l'entrée a été rechargée.",
+      "eintrag_verschwunden": "L'entrée à renouveler n'existe plus"
+    },
+    "create_entry": {
+      "verbunden": "Connecté à {host} ({anbieter}) — {anzahl} projets portent le topic hacs"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "menu_options": {
+          "abstand": "Intervalle de vérification",
+          "entwickler": "Mode développeur",
+          "repository": "Ajouter un dépôt personnalisé",
+          "eintraege": "Dépôts suivis",
+          "katalog": "Afficher les dépôts HACS officiels",
+          "sprache": "Langue"
+        }
+      },
+      "abstand": {
+        "title": "Intervalle de vérification",
+        "data": {
+          "abstand_minuten": "Intervalle entre deux vérifications, en minutes"
+        }
+      },
+      "repository": {
+        "title": "Ajouter un dépôt personnalisé",
+        "description": "Adresse complète du projet, par ex. https://{host}/groupe/projet. Le topic hacs n'est pas obligatoire -- il ne sert qu'à la découverte.",
+        "data": {
+          "adresse": "Adresse du projet"
+        }
+      },
+      "kategorie": {
+        "title": "Catégorie de {name}",
+        "description": "{name} sur {host}. Topics : {themen}",
+        "data": {
+          "kategorie": "Catégorie du dépôt"
+        }
+      },
+      "eintraege": {
+        "title": "Dépôts suivis",
+        "description": "Actuellement suivis :\n{liste}",
+        "data": {
+          "entfernen": "Dépôt à retirer",
+          "dateien_deinstallieren": "Supprimer aussi les fichiers installés"
+        }
+      },
+      "katalog": {
+        "title": "Dépôts HACS officiels",
+        "description": "Affiche les dépôts du catalogue HACS officiel (intégrations, plugins, thèmes) dans la boutique HAIGS, pour qu'une seule boutique suffise dans la barre latérale. Aucun jeton nécessaire ; le catalogue est lu depuis data-v2.hacs.xyz. Le mode développeur ne s'y applique pas.",
+        "data": {
+          "katalog_anzeigen": "Afficher les dépôts HACS officiels"
+        }
+      },
+      "entwickler": {
+        "title": "Mode développeur",
+        "description": "Au lieu des releases, HAIGS installe le dernier état de la branche par défaut de chaque dépôt – chaque push est téléchargeable immédiatement. Les versions ressemblent alors à main@1a2b3c4. Prévu pour tester votre propre travail ; désactivez-le pour l'usage quotidien.",
+        "data": {
+          "entwicklermodus": "Charger la branche par défaut au lieu des releases"
+        }
+      },
+      "sprache": {
+        "title": "Langue",
+        "description": "Langue des noms d'attributs des entités de mise à jour HAIGS. L'allemand est la valeur par défaut ; l'anglais utilise source, published_at, category, prereleases et error.",
+        "data": {
+          "sprache": "Langue"
+        }
+      }
+    },
+    "error": {
+      "adresse_ungueltig": "Adresse de dépôt incomplète -- {grund}",
+      "anderer_host": "Cette entrée suit {eigener} ; l'adresse pointe vers {host}. Configurez cette instance comme entrée séparée.",
+      "nicht_gefunden": "Aucun projet à cette adresse -- {grund}",
+      "verbindung_fehlgeschlagen": "Échec de la connexion -- {grund}",
+      "host_nicht_erreichbar": "Instance injoignable -- {grund}",
+      "bereits_vorhanden": "Déjà suivi -- {grund}",
+      "kategorie_unbekannt": "Catégorie inconnue -- {grund}",
+      "nicht_bereit": "L'intégration n'est pas prête ; réessayez dans un instant",
+      "nicht_mehr_da": "Ce dépôt a déjà été retiré",
+      "deinstallation_nicht_moeglich": "Les fichiers n'ont pas pu être supprimés -- {grund}"
+    },
+    "abort": {
+      "liste_leer": "Aucun dépôt n'est encore suivi",
+      "katalog_entfernt": "L'entrée du catalogue HACS a été retirée."
+    }
+  },
+  "issues": {
+    "token_problem": {
+      "title": "Le jeton de {host} ne fonctionne plus",
+      "description": "Les dernières vérifications ont échoué avec une erreur d'autorisation. Vérifiez le jeton de cette instance ; HAIGS réessaie de lui-même et efface ce message dès que cela fonctionne à nouveau."
+    },
+    "repo_verschwunden": {
+      "title": "Dépôt disparu : {name}",
+      "description": "L'instance signale que ce dépôt n'existe plus. Raison : {grund}. Retirez-le de la liste ou restaurez le projet."
+    },
+    "repo_krank": {
+      "title": "Le dépôt signale des erreurs : {name}",
+      "description": "La vérification des mises à jour échoue sans cesse pour ce dépôt. Raison : {grund}. Les autres dépôts ne sont pas concernés."
+    },
+    "kategorie_gendert": {
+      "title": "La catégorie ne correspond plus : {name}",
+      "description": "Le propriétaire a classé ce dépôt comme « {neue} » (topic hacs-{neue}), mais il est enregistré ici comme « {alte} ». Vérifiez laquelle est voulue ; ce message disparaît dès que le topic et la catégorie enregistrée concordent."
+    },
+    "ablage_unlesbar": {
+      "title": "Entrées illisibles dans le stockage de {host}",
+      "description": "{anzahl} entrées enregistrées n'ont pas pu être lues et ont été ignorées. Rien n'a été supprimé. Lors de la prochaine sauvegarde de la liste, seules les entrées lisibles sont écrites ; ce message disparaît après un redémarrage une fois le stockage propre."
+    },
+    "neustart_nach_installation": {
+      "title": "Redémarrage nécessaire : {name}",
+      "description": "{aktion} de la version {version} est en place sous forme de fichiers — mais Home Assistant ne charge les intégrations qu'au démarrage. Un redémarrage applique la modification ; ce message s'efface ensuite de lui-même."
+    }
+  },
+  "exceptions": {
+    "kein_stand": {
+      "message": "Rien à installer -- la dernière vérification a échoué"
+    },
+    "version_unbekannt": {
+      "message": "La version {version} n'existe pas dans {repository}"
+    },
+    "installation_fehlgeschlagen": {
+      "message": "Échec de l'installation : {grund}"
+    },
+    "kein_zip": {
+      "message": "L'archive n'est pas un fichier ZIP ; une pièce jointe de release qui n'est pas un ZIP n'est pas installée"
+    },
+    "archiv_abgewiesen": {
+      "message": "L'archive a été refusée avant lecture : {grund}"
+    },
+    "metadaten_zu_gross": {
+      "message": "{datei} dépasse la limite de métadonnées de {grenze} octets"
+    },
+    "domain_mehrfach": {
+      "message": "L'intégration {domain} figure plusieurs fois dans l'archive : {orte}"
+    },
+    "domain_passt_nicht": {
+      "message": "L'archive annonce custom_components/{ordner}/, qui ne correspond pas au domaine {domain} -- le nom du dossier et manifest.json doivent concorder"
+    },
+    "manifest_fehlt": {
+      "message": "manifest.json manque dans l'archive ou y figure plusieurs fois -- sans lui, Home Assistant ne connaît pas l'intégration"
+    },
+    "manifest_untauglich": {
+      "message": "manifest.json inutilisable : {grund}"
+    },
+    "manifest_ohne_domain": {
+      "message": "manifest.json n'indique aucun domaine"
+    },
+    "datei_belegt": {
+      "message": "{datei} existe déjà et n'appartient pas à cette installation -- supprimez d'abord l'autre installation ou renommez le fichier"
+    },
+    "dateisystem_versagt": {
+      "message": "Le système de fichiers a échoué lors de l'écriture dans {ordner} : {grund}"
+    },
+    "ordner_belegt": {
+      "message": "{pfad} existe déjà avec un contenu que HAIGS n'a pas installé (installation manuelle ou Marketplace). HAIGS ne l'écrase pas en silence : utilisez « Reprendre et installer » dans le panneau HAIGS pour le remplacer."
+    },
+    "hacs_json_kaputt": {
+      "message": "hacs.json n'est pas un JSON valide : {grund}"
+    },
+    "pfad_untauglich": {
+      "message": "Chemin installé inutilisable : {pfad} -- la désinstallation ne touche que les dossiers de catégorie connus"
+    },
+    "nichts_installiert": {
+      "message": "Rien d'installé sous {pfad} -- déjà supprimé ?"
+    },
+    "geteilte_wurzel": {
+      "message": "{pfad} est partagé par plusieurs installations -- sans liste de fichiers enregistrée, il n'est pas supprimé ; réinstallez une fois, il pourra ensuite être supprimé proprement"
+    },
+    "ziel_unbeweglich": {
+      "message": "La cible ne peut pas être déplacée : {grund}"
+    }
+  }
+}

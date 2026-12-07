@@ -79,7 +79,26 @@ class InstallationsErgebnis:
 
 
 class InstallationsFehler(Exception):
-    """Die Installation ist gescheitert -- der Text ist für Menschen."""
+    """Die Installation ist gescheitert -- der Text ist für Menschen.
+
+    ha-haigs#5: der Text bleibt deutsch fuers Protokoll; die Oberflaeche
+    bekommt ``schluessel`` und ``platzhalter`` und liest daraus die
+    Meldung in der Sprache des Systems (Abschnitt ``exceptions`` der
+    Sprachdateien). Ohne eigenen Schluessel gilt
+    ``installation_fehlgeschlagen`` mit dem Text als ``{grund}``.
+    """
+
+    def __init__(
+        self,
+        text: str,
+        schluessel: str = "installation_fehlgeschlagen",
+        **platzhalter: str,
+    ) -> None:
+        super().__init__(text)
+        self.schluessel = schluessel
+        self.platzhalter = {k: str(v) for k, v in platzhalter.items()}
+        if schluessel == "installation_fehlgeschlagen":
+            self.platzhalter.setdefault("grund", text)
 
 
 class HalbeInstallation(InstallationsFehler):
@@ -98,8 +117,15 @@ class HalbeInstallation(InstallationsFehler):
     tauscht in einem Zug und kennt keine halben Zustaende.
     """
 
-    def __init__(self, text: str, pfad: PurePosixPath, dateien: tuple[str, ...]) -> None:
-        super().__init__(text)
+    def __init__(
+        self,
+        text: str,
+        pfad: PurePosixPath,
+        dateien: tuple[str, ...],
+        schluessel: str = "installation_fehlgeschlagen",
+        **platzhalter: str,
+    ) -> None:
+        super().__init__(text, schluessel, **platzhalter)
         self.pfad = pfad
         self.dateien = tuple(dateien)
 
@@ -167,16 +193,20 @@ def _sicherer_plan(archiv: bytes) -> list[entpacken.ArchivEintrag]:
     except entpacken.ArchivBeschaedigt as fehlschlag:
         raise InstallationsFehler(
             "das Archiv ist kein ZIP -- ein Release-Anhang, der kein ZIP "
-            "ist, wird nicht installiert (Befund M4b)"
+            "ist, wird nicht installiert (Befund M4b)",
+            "kein_zip",
         ) from fehlschlag
     except entpacken.EntpackFehler as fehlschlag:
         raise InstallationsFehler(
-            f"Archiv vor dem Lesen abgewiesen: {fehlschlag}"
+            f"Archiv vor dem Lesen abgewiesen: {fehlschlag}",
+            "archiv_abgewiesen",
+            grund=str(fehlschlag),
         ) from fehlschlag
     except (zipfile.BadZipFile, ValueError, zlib.error, EOFError) as fehlschlag:
         raise InstallationsFehler(
             "das Archiv ist kein ZIP -- ein Release-Anhang, der kein ZIP "
-            "ist, wird nicht installiert (Befund M4b)"
+            "ist, wird nicht installiert (Befund M4b)",
+            "kein_zip",
         ) from fehlschlag
 
 
@@ -185,7 +215,10 @@ def _lese_metadatei(zip_datei: zipfile.ZipFile, info: zipfile.ZipInfo) -> bytes:
     if info.file_size > _METADATEN_MAX_BYTES:
         raise InstallationsFehler(
             f"{info.filename!r} ueberschreitet das Metadatenlimit von "
-            f"{_METADATEN_MAX_BYTES} Bytes"
+            f"{_METADATEN_MAX_BYTES} Bytes",
+            "metadaten_zu_gross",
+            datei=info.filename,
+            grenze=str(_METADATEN_MAX_BYTES),
         )
     teile: list[bytes] = []
     gelesen = 0
@@ -198,7 +231,10 @@ def _lese_metadatei(zip_datei: zipfile.ZipFile, info: zipfile.ZipInfo) -> bytes:
             if gelesen > _METADATEN_MAX_BYTES:
                 raise InstallationsFehler(
                     f"{info.filename!r} ueberschreitet das Metadatenlimit von "
-                    f"{_METADATEN_MAX_BYTES} Bytes"
+                    f"{_METADATEN_MAX_BYTES} Bytes",
+                    "metadaten_zu_gross",
+                    datei=info.filename,
+                    grenze=str(_METADATEN_MAX_BYTES),
                 )
             teile.append(block)
     return b"".join(teile)
@@ -236,7 +272,8 @@ def lese_archiv_datei(archiv: bytes, name: str) -> bytes | None:
     except (zipfile.BadZipFile, ValueError, zlib.error, EOFError) as fehlschlag:
         raise InstallationsFehler(
             "das Archiv ist kein ZIP -- ein Release-Anhang, der kein ZIP "
-            "ist, wird nicht installiert (Befund M4b)"
+            "ist, wird nicht installiert (Befund M4b)",
+            "kein_zip",
         ) from fehlschlag
     return None
 
@@ -262,7 +299,8 @@ def _manifest_ordner(archiv: bytes) -> list[tuple[str, bytes]]:
     except (zipfile.BadZipFile, ValueError, zlib.error, EOFError) as fehlschlag:
         raise InstallationsFehler(
             "das Archiv ist kein ZIP -- ein Release-Anhang, der kein ZIP "
-            "ist, wird nicht installiert (Befund M4b)"
+            "ist, wird nicht installiert (Befund M4b)",
+            "kein_zip",
         ) from fehlschlag
 
 
@@ -302,7 +340,10 @@ def finde_lagerform(archiv: bytes, domain: str) -> str | None:
     if len(treffer) > 1:
         raise InstallationsFehler(
             f"die Integration {domain!r} liegt mehrfach im Archiv: "
-            + ", ".join(sorted(treffer))
+            + ", ".join(sorted(treffer)),
+            "domain_mehrfach",
+            domain=domain,
+            orte=", ".join(sorted(treffer)),
         )
     if treffer:
         return treffer[0]
@@ -312,7 +353,10 @@ def finde_lagerform(archiv: bytes, domain: str) -> str | None:
             + ", ".join(sorted(angekuendigt))
             + "/ eine Integration an, die nicht zur Domain "
             + f"{domain!r} passt -- Ordnername und manifest.json muessen "
-            "dasselbe sagen"
+            "dasselbe sagen",
+            "domain_passt_nicht",
+            domain=domain,
+            ordner=", ".join(sorted(angekuendigt)),
         )
     return None
 
@@ -334,14 +378,21 @@ def _domain_aus_manifest(archiv: bytes) -> str:
     if roh is None:
         raise InstallationsFehler(
             "die manifest.json fehlt im Archiv oder liegt mehrfach -- ohne "
-            "sie kennt Home Assistant keine Integration"
+            "sie kennt Home Assistant keine Integration",
+            "manifest_fehlt",
         )
     befund = pruefe_manifest(roh)
     if not befund:
-        raise InstallationsFehler("manifest.json untauglich: " + "; ".join(befund.fehler))
+        raise InstallationsFehler(
+            "manifest.json untauglich: " + "; ".join(befund.fehler),
+            "manifest_untauglich",
+            grund="; ".join(befund.fehler),
+        )
     domain = str(json.loads(roh).get("domain") or "")
     if not domain:
-        raise InstallationsFehler("manifest.json nennt keine Domain")
+        raise InstallationsFehler(
+            "manifest.json nennt keine Domain", "manifest_ohne_domain"
+        )
     return domain
 
 
@@ -469,7 +520,9 @@ def _installiere_flach_gesperrt(
                 raise InstallationsFehler(
                     f"{ziel.name}/{name} existiert schon und gehoert nicht zu "
                     "dieser Installation -- erst die andere Installation "
-                    "entfernen oder die Datei umbenennen"
+                    "entfernen oder die Datei umbenennen",
+                    "datei_belegt",
+                    datei=f"{ziel.name}/{name}",
                 )
 
     geschrieben: list[str] = []
@@ -495,6 +548,9 @@ def _installiere_flach_gesperrt(
             f"Dateisystem beim Verteilen in {ziel.name} versagte: {fehlschlag}",
             PurePosixPath(*ziel.parts),
             tuple(sorted(alt_namen | set(geschrieben))),
+            schluessel="dateisystem_versagt",
+            ordner=ziel.name,
+            grund=str(fehlschlag),
         ) from fehlschlag
     finally:
         shutil.rmtree(neu, ignore_errors=True)
@@ -564,7 +620,13 @@ def _installiere_sync(
             # Der flache Weg kennt nur den absoluten Ort -- hier oben
             # wird die Adresse ehrlich: relativ zur Konfiguration,
             # genau wie sie ins Protokoll gehoert.
-            raise HalbeInstallation(str(bruch), ziel_weg, bruch.dateien) from bruch
+            raise HalbeInstallation(
+                str(bruch),
+                ziel_weg,
+                bruch.dateien,
+                schluessel=bruch.schluessel,
+                **bruch.platzhalter,
+            ) from bruch
         return InstallationsErgebnis(pfad=ziel_weg, dateien=dateien)
 
     try:
@@ -578,7 +640,9 @@ def _installiere_sync(
                 f"{str(ziel_weg)!r} existiert schon mit Inhalt und gehoert zu "
                 "keiner Installation dieses Eintrags -- moeglicherweise "
                 "verwaltet der Marketplace (Home Assistant 2026.11) oder eine "
-                "Handinstallation diesen Ordner; abgelehnt statt ueberschrieben"
+                "Handinstallation diesen Ordner; abgelehnt statt ueberschrieben",
+                "ordner_belegt",
+                pfad=str(ziel_weg),
             )
         entpacken.installiere(archiv, zwischenlager, ziel, nur=zuordnung)
     except entpacken.EntpackFehler as fehlschlag:
@@ -602,7 +666,9 @@ def _kopierplan(
             hacs_daten = json.loads(hacs_roh)
         except json.JSONDecodeError as fehlschlag:
             raise InstallationsFehler(
-                f"hacs.json ist kein gueltiges JSON: {fehlschlag}"
+                f"hacs.json ist kein gueltiges JSON: {fehlschlag}",
+                "hacs_json_kaputt",
+                grund=str(fehlschlag),
             ) from fehlschlag
 
     # Befund #15, Entschluss b: schweigt die hacs.json ueber die
@@ -694,14 +760,18 @@ def _deinstalliere_sync(
     if not zielpfade.ist_zielpfad(rein):
         raise InstallationsFehler(
             f"untauglicher installierter Pfad: {pfad_relativ!r} -- die "
-            "Deinstallation fasst nur bekannte Kategorie-Wurzeln an"
+            "Deinstallation fasst nur bekannte Kategorie-Wurzeln an",
+            "pfad_untauglich",
+            pfad=pfad_relativ,
         )
     ziel = konfiguration.joinpath(*PurePosixPath(rein).parts)
 
     if dateien:
         if not ziel.is_dir():
             raise InstallationsFehler(
-                f"nichts installiert unter {pfad_relativ!r} -- schon entfernt?"
+                f"nichts installiert unter {pfad_relativ!r} -- schon entfernt?",
+                "nichts_installiert",
+                pfad=pfad_relativ,
             )
         # Review zu !50, Befund 3: die Kern-Ausnahme ZielpfadFehler wird
         # hier eingewickelt -- der Befehl darueber fängt nur
@@ -727,11 +797,15 @@ def _deinstalliere_sync(
             f"{rein} ist die geteilte Wurzel mehrerer Installationen -- ohne "
             "verzeichnete Dateiliste wird sie nicht entfernt (installiert vor "
             "der Heilung?): einmal neu installieren, dann laesst sich auch "
-            "sauber entfernen"
+            "sauber entfernen",
+            "geteilte_wurzel",
+            pfad=rein,
         )
     if not ziel.is_dir():
         raise InstallationsFehler(
-            f"nichts installiert unter {pfad_relativ!r} -- schon entfernt?"
+            f"nichts installiert unter {pfad_relativ!r} -- schon entfernt?",
+            "nichts_installiert",
+            pfad=pfad_relativ,
         )
     zwischenlager = konfiguration / ZWISCHENLAGER_NAME
     zwischenlager.mkdir(parents=True, exist_ok=True)
@@ -741,7 +815,9 @@ def _deinstalliere_sync(
         os.replace(ziel, weg)
     except OSError as schaden:
         raise InstallationsFehler(
-            f"das Ziel laesst sich nicht wegbewegen: {schaden}"
+            f"das Ziel laesst sich nicht wegbewegen: {schaden}",
+            "ziel_unbeweglich",
+            grund=str(schaden),
         ) from schaden
     shutil.rmtree(weg, ignore_errors=True)
 
