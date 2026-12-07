@@ -1624,3 +1624,53 @@ async def test_karten_schalter_bleibt_neben_anderen_optionen(
     await hass.async_block_till_done()
     assert ergebnis["type"] is FlowResultType.CREATE_ENTRY
     assert eintrag.options == {CONF_ABSTAND_MINUTEN: 30, "karten_ressourcen": False}
+
+
+# -- Umzug von HACS (Issue #41) -------------------------------------------
+
+
+async def test_hacs_bestand_wird_nur_gelesen(
+    hass: HomeAssistant, sitzung_einpflanzen, hass_ws_client
+) -> None:
+    """haigs/hacs_bestand nennt Zustand je Repo und laesst HACS' Datei stehen."""
+    datei = Path(hass.config.config_dir) / ".storage" / "hacs.repositories"
+    datei.parent.mkdir(parents=True, exist_ok=True)
+    datei.write_text(
+        json.dumps(
+            {
+                "data": {
+                    "172733314": {
+                        "full_name": "hacs/integration",
+                        "category": "integration",
+                        "installed": True,
+                    },
+                    "101": {
+                        "full_name": "foo/ha-bar",
+                        "category": "integration",
+                        "installed": True,
+                        "version_installed": "1.2.3",
+                    },
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    vorher = datei.read_bytes()
+    await katalog_eintrag(hass, sitzung_einpflanzen)
+    client = await hass_ws_client(hass)
+
+    await client.send_json({"id": 2, "type": "haigs/hacs_bestand"})
+    mit = await client.receive_json()
+    assert mit["success"], mit
+    assert mit["result"]["hacs_da"] is True
+    assert mit["result"]["github_eintrag"] is True
+    zustaende = {r["full_name"]: r["zustand"] for r in mit["result"]["repos"]}
+    assert zustaende == {"foo/ha-bar": "bereit", "hacs/integration": "hacs_selbst"}
+
+    await client.send_json(
+        {"id": 3, "type": "haigs/hacs_uebernehmen", "ids": ["172733314"]}
+    )
+    nein = await client.receive_json()
+    assert nein["result"]["ergebnisse"][0]["code"] == "nicht_bereit"
+    assert datei.read_bytes() == vorher
+    datei.unlink()

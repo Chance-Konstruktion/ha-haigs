@@ -998,6 +998,7 @@ const PFADE = {
   server: "M4,1H20A1,1 0 0,1 21,2V6A1,1 0 0,1 20,7H4A1,1 0 0,1 3,6V2A1,1 0 0,1 4,1M4,9H20A1,1 0 0,1 21,10V14A1,1 0 0,1 20,15H4A1,1 0 0,1 3,14V10A1,1 0 0,1 4,9M4,17H20A1,1 0 0,1 21,18V22A1,1 0 0,1 20,23H4A1,1 0 0,1 3,22V18A1,1 0 0,1 4,17M9,5H10V3H9V5M9,13H10V11H9V13M9,21H10V19H9V21M5,3V5H7V3H5M5,11V13H7V11H5M5,19V21H7V19H5Z",
   tag: "M5.5,7A1.5,1.5 0 0,1 4,5.5A1.5,1.5 0 0,1 5.5,4A1.5,1.5 0 0,1 7,5.5A1.5,1.5 0 0,1 5.5,7M21.41,11.58L12.41,2.58C12.05,2.22 11.55,2 11,2H4C2.89,2 2,2.89 2,4V11C2,11.55 2.22,12.05 2.59,12.41L11.58,21.41C11.95,21.77 12.45,22 13,22C13.55,22 14.050,21.77 14.41,21.41L21.41,14.41C21.78,14.05 22,13.55 22,13C22,12.44 21.77,11.94 21.41,11.58Z",
   neustart: "M12,4C14.1,4 16.1,4.8 17.6,6.3C20.7,9.4 20.7,14.5 17.6,17.6C15.8,19.5 13.3,20.2 10.9,19.9L11.4,17.9C13.1,18.1 14.9,17.5 16.2,16.2C18.5,13.9 18.5,10.1 16.2,7.7C15.1,6.6 13.5,6 12,6V10.6L7,5.6L12,0.6V4M6.3,17.6C3.7,15 3.3,11 5.1,7.9L6.6,9.4C5.5,11.6 5.9,14.4 7.8,16.2C8.3,16.7 8.9,17.1 9.6,17.4L9,19.4C8,19 7.1,18.4 6.3,17.6Z",
+  umzug: "M21,9L17,5V8H10V10H17V13M7,11L3,15L7,19V16H14V14H7V11Z",
   schliessen: "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z",
   repo: "M6,2H18A2,2 0 0,1 20,4V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V4A2,2 0 0,1 6,2Z",
   zweig: "M13,14C9.64,14 8.54,15.35 8.18,16.24C9.25,16.7 10,17.76 10,19A3,3 0 0,1 7,22A3,3 0 0,1 4,19C4,17.690 4.83,16.58 6,16.17V7.83C4.83,7.42 4,6.31 4,5A3,3 0 0,1 7,2A3,3 0 0,1 10,5C10,6.31 9.17,7.42 8,7.83V13.12C8.88,12.47 10.16,12 12,12C14.67,12 15.56,10.66 15.85,9.77C14.77,9.32 14,8.25 14,7A3,3 0 0,1 17,4A3,3 0 0,1 20,7C20,8.34 19.12,9.5 17.91,9.86C17.65,11.29 16.68,14 13,14M7,18A1,1 0 0,0 6,19A1,1 0 0,0 7,20A1,1 0 0,0 8,19A1,1 0 0,0 7,18M7,4A1,1 0 0,0 6,5A1,1 0 0,0 7,6A1,1 0 0,0 8,5A1,1 0 0,0 7,4M17,6A1,1 0 0,0 16,7A1,1 0 0,0 17,8A1,1 0 0,0 18,7A1,1 0 0,0 17,6Z",
@@ -1051,6 +1052,15 @@ const LADEN_TEXTE = {
     instanzen: "Quellen",
     ueber: "Über HAIGS",
     benutzerdefiniert: "Benutzerdefinierte Repositories",
+    umzug: "Von HACS übernehmen",
+    umzug_text: "Diese Repositories hat HACS installiert. HAIGS liest die HACS-Daten nur und ändert dort nichts. Die gewählten Repositories werden in HAIGS aufgenommen und ihre Ordner übernommen; die Version, die HACS installiert hatte, wird wieder installiert, sonst die neueste. Aktualisiere sie danach nicht mehr über HACS.",
+    umzug_kein_hacs: "Hier ist kein HACS installiert – es gibt nichts zu übernehmen.",
+    umzug_github_fehlt: "Für den Umzug braucht HAIGS die GitHub-Quelle. Schalte in den Optionen einer HAIGS-Quelle „Offizielle HACS-Repositories anzeigen“ ein und öffne diesen Dialog dann erneut.",
+    umzug_leer: "HACS hat keine Repositories installiert.",
+    umzug_knopf: (n) => `Übernehmen (${n})`,
+    umzug_zustand: { schon_da: "schon in HAIGS", hacs_selbst: "HACS selbst – wird nicht übernommen", kategorie_fehlt: "Kategorie kann HAIGS nicht holen" },
+    umzug_ok: (v) => `übernommen, Version ${v}`,
+    umzug_fertig: (ok, alle) => `${ok} von ${alle} übernommen.`,
     repository_adresse: "Repository",
     hinzufuegen: "Hinzufügen",
     adresse_ungueltig: "Das ist keine Repository-Adresse – erwartet wird https://host/gruppe/projekt.",
@@ -1135,6 +1145,15 @@ const LADEN_TEXTE = {
     instanzen: "Sources",
     ueber: "About HAIGS",
     benutzerdefiniert: "Custom repositories",
+    umzug: "Take over from HACS",
+    umzug_text: "HACS installed these repositories. HAIGS only reads the HACS data and changes nothing there. The selected repositories are added to HAIGS and their folders are taken over; the version HACS had installed is installed again, otherwise the newest. Do not update them through HACS afterwards.",
+    umzug_kein_hacs: "HACS is not installed here – there is nothing to take over.",
+    umzug_github_fehlt: "HAIGS needs the GitHub source for this. Turn on “Show official HACS repositories” in the options of a HAIGS source, then open this dialog again.",
+    umzug_leer: "HACS has no repositories installed.",
+    umzug_knopf: (n) => `Take over (${n})`,
+    umzug_zustand: { schon_da: "already in HAIGS", hacs_selbst: "HACS itself – not taken over", kategorie_fehlt: "HAIGS cannot fetch this category" },
+    umzug_ok: (v) => `taken over, version ${v}`,
+    umzug_fertig: (ok, alle) => `${ok} of ${alle} taken over.`,
     repository_adresse: "Repository",
     hinzufuegen: "Add",
     adresse_ungueltig: "That is not a repository address – expected https://host/group/project.",
@@ -1218,6 +1237,15 @@ const LADEN_TEXTE = {
     instanzen: "Sources",
     ueber: "À propos de HAIGS",
     benutzerdefiniert: "Dépôts personnalisés",
+    umzug: "Reprendre depuis HACS",
+    umzug_text: "HACS a installé ces dépôts. HAIGS lit seulement les données de HACS et n'y modifie rien. Les dépôts choisis sont ajoutés à HAIGS et leurs dossiers repris ; la version installée par HACS est réinstallée, sinon la plus récente. Ne les mettez plus à jour via HACS ensuite.",
+    umzug_kein_hacs: "HACS n'est pas installé ici – il n'y a rien à reprendre.",
+    umzug_github_fehlt: "HAIGS a besoin de la source GitHub pour cela. Activez « Afficher les dépôts HACS officiels » dans les options d'une source HAIGS, puis rouvrez cette boîte de dialogue.",
+    umzug_leer: "HACS n'a installé aucun dépôt.",
+    umzug_knopf: (n) => `Reprendre (${n})`,
+    umzug_zustand: { schon_da: "déjà dans HAIGS", hacs_selbst: "HACS lui-même – non repris", kategorie_fehlt: "HAIGS ne peut pas récupérer cette catégorie" },
+    umzug_ok: (v) => `repris, version ${v}`,
+    umzug_fertig: (ok, alle) => `${ok} sur ${alle} repris.`,
     repository_adresse: "Dépôt",
     hinzufuegen: "Ajouter",
     adresse_ungueltig: "Ce n'est pas une adresse de dépôt – format attendu : https://hôte/groupe/projet.",
@@ -1301,6 +1329,15 @@ const LADEN_TEXTE = {
     instanzen: "来源",
     ueber: "关于 HAIGS",
     benutzerdefiniert: "自定义存储库",
+    umzug: "从 HACS 接管",
+    umzug_text: "这些仓库由 HACS 安装。HAIGS 只读取 HACS 的数据，不会做任何修改。所选仓库会添加到 HAIGS 并接管其文件夹；会重新安装 HACS 当时安装的版本，若不可用则安装最新版本。之后请不要再通过 HACS 更新它们。",
+    umzug_kein_hacs: "这里没有安装 HACS，没有可接管的内容。",
+    umzug_github_fehlt: "此操作需要 GitHub 来源。请在某个 HAIGS 来源的选项中打开“显示官方 HACS 仓库”，然后重新打开此对话框。",
+    umzug_leer: "HACS 没有安装任何仓库。",
+    umzug_knopf: (n) => `接管 ${n} 个仓库`,
+    umzug_zustand: { schon_da: "已在 HAIGS 中", hacs_selbst: "HACS 本身，不接管", kategorie_fehlt: "HAIGS 无法获取此类别" },
+    umzug_ok: (v) => `已接管，版本 ${v}`,
+    umzug_fertig: (ok, alle) => `已接管 ${ok}/${alle} 个。`,
     repository_adresse: "存储库",
     hinzufuegen: "添加",
     adresse_ungueltig: "这不是存储库地址——格式应为 https://host/group/project。",
@@ -1384,6 +1421,15 @@ const LADEN_TEXTE = {
     instanzen: "Источники",
     ueber: "О HAIGS",
     benutzerdefiniert: "Пользовательские репозитории",
+    umzug: "Перенести из HACS",
+    umzug_text: "Эти репозитории установил HACS. HAIGS только читает данные HACS и ничего в них не меняет. Выбранные репозитории добавляются в HAIGS, их папки переходят под его управление; снова устанавливается версия, которую установил HACS, иначе самая новая. После этого не обновляйте их через HACS.",
+    umzug_kein_hacs: "HACS здесь не установлен — переносить нечего.",
+    umzug_github_fehlt: "Для этого HAIGS нужен источник GitHub. Включите «Показывать официальные репозитории HACS» в параметрах одного из источников HAIGS и снова откройте этот диалог.",
+    umzug_leer: "В HACS не установлено ни одного репозитория.",
+    umzug_knopf: (n) => `Перенести (${n})`,
+    umzug_zustand: { schon_da: "уже в HAIGS", hacs_selbst: "сам HACS — не переносится", kategorie_fehlt: "HAIGS не может загрузить эту категорию" },
+    umzug_ok: (v) => `перенесён, версия ${v}`,
+    umzug_fertig: (ok, alle) => `Перенесено ${ok} из ${alle}.`,
     repository_adresse: "Репозиторий",
     hinzufuegen: "Добавить",
     adresse_ungueltig: "Неверный адрес репозитория — ожидается https://сервер/группа/проект.",
@@ -1467,6 +1513,15 @@ const LADEN_TEXTE = {
     instanzen: "Orígenes",
     ueber: "Acerca de HAIGS",
     benutzerdefiniert: "Repositorios personalizados",
+    umzug: "Adoptar desde HACS",
+    umzug_text: "HACS instaló estos repositorios. HAIGS solo lee los datos de HACS y no cambia nada allí. Los repositorios elegidos se añaden a HAIGS y sus carpetas pasan a su gestión; se vuelve a instalar la versión que tenía HACS o, si no existe, la más reciente. Después no los actualices desde HACS.",
+    umzug_kein_hacs: "Aquí no está instalado HACS: no hay nada que adoptar.",
+    umzug_github_fehlt: "Para esto HAIGS necesita la fuente de GitHub. Activa «Mostrar los repositorios oficiales de HACS» en las opciones de una fuente de HAIGS y vuelve a abrir este diálogo.",
+    umzug_leer: "HACS no tiene repositorios instalados.",
+    umzug_knopf: (n) => `Adoptar (${n})`,
+    umzug_zustand: { schon_da: "ya está en HAIGS", hacs_selbst: "el propio HACS: no se adopta", kategorie_fehlt: "HAIGS no puede obtener esta categoría" },
+    umzug_ok: (v) => `adoptado, versión ${v}`,
+    umzug_fertig: (ok, alle) => `${ok} de ${alle} adoptados.`,
     repository_adresse: "Repositorio",
     hinzufuegen: "Añadir",
     adresse_ungueltig: "La dirección del repositorio no es válida — se espera https://servidor/grupo/proyecto.",
@@ -2122,6 +2177,7 @@ class HaigsPanel extends HTMLElement {
       ".items": [
         { path: PFADE.neuladen, label: t.liste_neu, action: () => { this._erneuert_am = 0; this._erneuern(); } },
         { path: PFADE.repo, label: t.benutzerdefiniert, action: () => this._benutzerdefiniert() },
+        { path: PFADE.umzug, label: t.umzug, action: () => this._hacs_umzug() },
         { path: PFADE.plus, label: t.instanz_neu, action: () => this._gehe("/config/integrations/integration/haigs") },
         { divider: true },
         { path: PFADE.info, label: t.ueber, action: () => this._ueber() },
@@ -2592,6 +2648,126 @@ class HaigsPanel extends HTMLElement {
     );
     this._dialogplatz.replaceChildren(dlg);
     feld.focus();
+  }
+
+  /**
+   * Issue #41: «Von HACS übernehmen». Liest, was HACS installiert hat
+   * (nur lesen), laesst abwaehlen und uebernimmt die gewaehlten Repos
+   * ueber den GitHub-Eintrag -- der Reihe nach, jedes mit Ergebnis.
+   */
+  async _hacs_umzug(ergebnisse) {
+    const t = this._t;
+    const zu = () => this._dialogplatz.replaceChildren();
+    let bestand;
+    try {
+      bestand = await this._hass.callWS({ type: "haigs/hacs_bestand" });
+    } catch (fehler) {
+      this._melde(this._fehlertext(fehler));
+      return;
+    }
+    const inhalt = [];
+    const gewaehlt = new Set();
+    const knopf = knoten("button", { class: "hl-dlg-knopf hl-primaer" }, "");
+    const knopf_text = () => {
+      knopf.textContent = t.umzug_knopf(gewaehlt.size);
+      knopf.disabled = gewaehlt.size === 0;
+    };
+    if (!bestand.hacs_da) {
+      inhalt.push(knoten("div", { class: "hl-dlg-text" }, t.umzug_kein_hacs));
+    } else if (!bestand.github_eintrag) {
+      inhalt.push(knoten("div", { class: "hl-dlg-text" }, t.umzug_github_fehlt));
+    } else if (!bestand.repos.length) {
+      inhalt.push(knoten("div", { class: "hl-dlg-text" }, t.umzug_leer));
+    } else {
+      inhalt.push(knoten("div", { class: "hl-dlg-text" }, t.umzug_text));
+      const ergebnis_nach_id = new Map((ergebnisse || []).map((e) => [e.anbieter_id, e]));
+      inhalt.push(
+        knoten(
+          "div",
+          { class: "hl-dlg-liste" },
+          bestand.repos.map((r) => {
+            const bereit = r.zustand === "bereit";
+            if (bereit) gewaehlt.add(r.anbieter_id);
+            const haken = knoten("input", { type: "checkbox", "aria-label": r.full_name });
+            haken.checked = bereit;
+            haken.disabled = !bereit;
+            haken.addEventListener("change", () => {
+              if (haken.checked) gewaehlt.add(r.anbieter_id);
+              else gewaehlt.delete(r.anbieter_id);
+              knopf_text();
+            });
+            const e = ergebnis_nach_id.get(r.anbieter_id);
+            let zusatz = (t.typen[r.kategorie] || r.kategorie) + (r.version ? " · " + r.version : "");
+            if (!bereit) zusatz += " · " + (t.umzug_zustand[r.zustand] || r.zustand);
+            const meldung = e
+              ? knoten(
+                  "div",
+                  { class: e.ok ? "hl-beschr" : "hl-dlg-fehler" },
+                  e.ok
+                    ? t.umzug_ok(e.version || "?")
+                    : this._fehlertext({
+                        code: e.code,
+                        message: e.text,
+                        translation_key: e.platzhalter ? e.code : undefined,
+                        translation_domain: e.platzhalter ? "haigs" : undefined,
+                        translation_placeholders: e.platzhalter,
+                      })
+                )
+              : "";
+            return knoten(
+              "label",
+              { class: "hl-dlg-zeile" },
+              haken,
+              knoten(
+                "div",
+                { class: "hl-zelle-name" },
+                knoten("div", { class: "hl-name" }, r.name || r.full_name),
+                knoten("div", { class: "hl-beschr" }, r.full_name + " · " + zusatz),
+                meldung
+              )
+            );
+          })
+        )
+      );
+    }
+    if (ergebnisse) {
+      const ok = ergebnisse.filter((e) => e.ok).length;
+      inhalt.push(knoten("div", { class: "hl-dlg-text" }, t.umzug_fertig(ok, ergebnisse.length)));
+    }
+    knopf_text();
+    knopf.addEventListener("click", async () => {
+      knopf.disabled = true;
+      knopf.replaceChildren(knoten("ha-spinner", { size: "tiny" }));
+      let antwort;
+      try {
+        antwort = await this._hass.callWS({ type: "haigs/hacs_uebernehmen", ids: [...gewaehlt] });
+      } catch (fehler) {
+        this._melde(this._fehlertext(fehler));
+        zu();
+        return;
+      }
+      await this._lade();
+      this._hacs_umzug(antwort.ergebnisse);
+    });
+    const dlg = knoten(
+      "div",
+      { class: "hl-dlg-grund", onclick: (ev) => ev.target === ev.currentTarget && zu() },
+      knoten(
+        "div",
+        { class: "hl-dlg hl-dlg-breit", role: "dialog", "aria-modal": "true" },
+        knoten(
+          "div",
+          { class: "hl-dlg-kopf" },
+          knoten("div", { class: "hl-dlg-titel" }, t.umzug),
+          knoten("ha-icon-button", { ".path": PFADE.schliessen, ".label": t.abbrechen, onclick: zu })
+        ),
+        ...inhalt,
+        bestand.github_eintrag && (bestand.repos || []).length > 0
+          ? knoten("div", { class: "hl-dlg-knoepfe" }, knopf)
+          : ""
+      )
+    );
+    this._dialogplatz.replaceChildren(dlg);
   }
 
   /** Eine Repository-Adresse in Host und Pfad zerlegen (https, mit oder ohne .git). */
