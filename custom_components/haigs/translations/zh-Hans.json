@@ -47,6 +47,7 @@
           "github_token": "GitHub 令牌（可选）",
           "eintraege": "已关注的存储库",
           "katalog": "显示 HACS 官方存储库",
+          "karten": "仪表板卡片",
           "sprache": "语言"
         }
       },
@@ -90,6 +91,13 @@
         "description": "在 HAIGS 商店中显示 HACS 官方目录的存储库（集成、插件、主题），侧边栏一个商店入口就足够了。无需令牌；目录从 data-v2.hacs.xyz 读取。开发者模式不适用于它。",
         "data": {
           "katalog_anzeigen": "显示 HACS 官方存储库"
+        }
+      },
+      "karten": {
+        "title": "仪表板卡片",
+        "description": "安装或更新卡片（plugin 类别）后，HAIGS 会自动将其添加到仪表板资源中，地址中带有版本号，使浏览器加载新文件。卸载后资源会被移除。只会处理该卡片在 /local/community/<文件夹>/ 或 /hacsfiles/<文件夹>/ 下的资源。在 YAML 模式下不做任何更改，而是通过修复消息给出需要添加的行。",
+        "data": {
+          "karten_ressourcen": "将已安装的卡片添加到仪表板资源"
         }
       },
       "entwickler": {
@@ -149,6 +157,10 @@
     "neustart_nach_installation": {
       "title": "需要重启：{name}",
       "description": "{aktion}（版本 {version}）已作为文件就位——但 Home Assistant 只在启动时加载集成。重启后更改才会生效；随后此提示会自动清除。"
+    },
+    "ressource_yaml": {
+      "title": "请手动将 {name} 添加到仪表板资源",
+      "description": "你的仪表板使用 YAML 模式，因此 HAIGS 不会修改资源。请在 YAML 配置的 lovelace → resources 下添加以下内容，然后重新加载仪表板：\n\n- url: {url}\n  type: module\n\n卸载该卡片后，此消息会自动消失。"
     }
   },
   "exceptions": {

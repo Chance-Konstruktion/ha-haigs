@@ -676,6 +676,7 @@ async def test_options_menue_erscheint(hass: HomeAssistant, sitzung_einpflanzen)
         "repository",
         "eintraege",
         "katalog",
+        "karten",
         "sprache",
     }
 
@@ -853,6 +854,7 @@ async def test_katalog_eintrag_hat_ein_eigenes_menue(
         "github_token",
         "katalog",
         "eintraege",
+        "karten",
         "sprache",
     }
 
@@ -1603,3 +1605,22 @@ async def test_http_token_warnung_reist_vor_der_ersten_reise(
     assert warnungen_bei_aufruf == [1], (
         "genau eine Warnung muss VOR der Pruefverbindung im Protokoll stehen"
     )
+
+
+async def test_karten_schalter_bleibt_neben_anderen_optionen(
+    hass: HomeAssistant, sitzung_einpflanzen
+) -> None:
+    """Issue #40: der Schalter schreibt nur sein Feld, Voreinstellung an."""
+    eintrag, _ = await katalog_eintrag(hass, sitzung_einpflanzen)
+    hass.config_entries.async_update_entry(eintrag, options={CONF_ABSTAND_MINUTEN: 30})
+    await hass.async_block_till_done()
+
+    ergebnis = await menue_waehlen(hass, eintrag, "karten")
+    assert ergebnis["step_id"] == "karten"
+    assert ergebnis["data_schema"]({})["karten_ressourcen"] is True
+    ergebnis = await hass.config_entries.options.async_configure(
+        ergebnis["flow_id"], {"karten_ressourcen": False}
+    )
+    await hass.async_block_till_done()
+    assert ergebnis["type"] is FlowResultType.CREATE_ENTRY
+    assert eintrag.options == {CONF_ABSTAND_MINUTEN: 30, "karten_ressourcen": False}

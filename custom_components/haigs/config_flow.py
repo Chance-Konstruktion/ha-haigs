@@ -47,6 +47,7 @@ from .const import (
     CONF_ABSTAND_MINUTEN,
     CONF_ENTWICKLERMODUS,
     CONF_HOST,
+    CONF_KARTEN_RESSOURCEN,
     CONF_KATALOG,
     CONF_PROVIDER,
     CONF_SCHEMA,
@@ -392,6 +393,7 @@ class HaigsOptionen(config_entries.OptionsFlow):
                 "github_token",
                 "katalog",
                 "eintraege",
+                "karten",
                 "sprache",
             ]
         else:
@@ -401,6 +403,7 @@ class HaigsOptionen(config_entries.OptionsFlow):
                 "repository",
                 "eintraege",
                 "katalog",
+                "karten",
                 "sprache",
             ]
         return self.async_show_menu(step_id="init", menu_options=optionen)
@@ -464,6 +467,27 @@ class HaigsOptionen(config_entries.OptionsFlow):
                         int, vol.Range(min=1)
                     )
                 }
+            ),
+        )
+
+    # -- Dashboard-Karten (Issue #40) -----------------------------------
+    async def async_step_karten(
+        self, benutzereingabe: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Schalter: installierte Karten selbst in die Ressourcen eintragen."""
+        if benutzereingabe is not None:
+            return self.async_create_entry(
+                title="",
+                data={
+                    **self._eintrag.options,
+                    CONF_KARTEN_RESSOURCEN: bool(benutzereingabe[CONF_KARTEN_RESSOURCEN]),
+                },
+            )
+        aktuell = self._eintrag.options.get(CONF_KARTEN_RESSOURCEN, True)
+        return self.async_show_form(
+            step_id="karten",
+            data_schema=vol.Schema(
+                {vol.Required(CONF_KARTEN_RESSOURCEN, default=aktuell): bool}
             ),
         )
 

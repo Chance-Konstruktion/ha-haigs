@@ -47,6 +47,7 @@
           "github_token": "GitHub token (optional)",
           "eintraege": "Watched repositories",
           "katalog": "Show official HACS repositories",
+          "karten": "Dashboard cards",
           "sprache": "Language"
         }
       },
@@ -90,6 +91,13 @@
         "description": "Shows the repositories of the official HACS catalog (integrations, plugins, themes) in the HAIGS store, so a single store in the sidebar is enough. No token needed; the catalog is read from data-v2.hacs.xyz. The developer mode does not apply to it.",
         "data": {
           "katalog_anzeigen": "Show official HACS repositories"
+        }
+      },
+      "karten": {
+        "title": "Dashboard cards",
+        "description": "After installing or updating a card (category plugin), HAIGS adds it to the dashboard resources itself, with the version in the address so browsers load the new file. After uninstalling, the resource is removed. Only resources under /local/community/<folder>/ or /hacsfiles/<folder>/ of that card are touched. In YAML mode nothing is changed; a repair message names the line instead.",
+        "data": {
+          "karten_ressourcen": "Add installed cards to the dashboard resources"
         }
       },
       "entwickler": {
@@ -149,6 +157,10 @@
     "neustart_nach_installation": {
       "title": "Restart required: {name}",
       "description": "{aktion} of version {version} is in place as files — but Home Assistant loads integrations only at startup. A restart makes the change take effect; this hint then clears itself."
+    },
+    "ressource_yaml": {
+      "title": "Add {name} to the dashboard resources by hand",
+      "description": "Your dashboards use YAML mode, so HAIGS does not change the resources. Add this line under lovelace → resources in your YAML configuration and reload the dashboards:\n\n- url: {url}\n  type: module\n\nThis message disappears when the card is uninstalled."
     }
   },
   "exceptions": {

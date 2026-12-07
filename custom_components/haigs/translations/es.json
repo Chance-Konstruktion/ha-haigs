@@ -47,6 +47,7 @@
           "github_token": "Token de GitHub (opcional)",
           "eintraege": "Repositorios supervisados",
           "katalog": "Mostrar los repositorios oficiales de HACS",
+          "karten": "Tarjetas del panel",
           "sprache": "Idioma"
         }
       },
@@ -90,6 +91,13 @@
         "description": "Muestra los repositorios del catálogo oficial de HACS (integraciones, plugins y temas) en la tienda de HAIGS, de modo que basta con una sola tienda en la barra lateral. No hace falta un token: el catálogo se consulta en data-v2.hacs.xyz. El modo de desarrollador no se aplica a este catálogo.",
         "data": {
           "katalog_anzeigen": "Mostrar los repositorios oficiales de HACS"
+        }
+      },
+      "karten": {
+        "title": "Tarjetas del panel",
+        "description": "Tras instalar o actualizar una tarjeta (categoría plugin), HAIGS la añade por sí mismo a los recursos del panel, con la versión en la dirección para que el navegador cargue el archivo nuevo. Tras desinstalarla, el recurso se quita. Solo se tocan los recursos de esa tarjeta bajo /local/community/<carpeta>/ o /hacsfiles/<carpeta>/. En modo YAML no se cambia nada; un aviso en Reparaciones indica la línea que hay que añadir.",
+        "data": {
+          "karten_ressourcen": "Añadir las tarjetas instaladas a los recursos del panel"
         }
       },
       "entwickler": {
@@ -149,6 +157,10 @@
     "neustart_nach_installation": {
       "title": "Se necesita reiniciar: {name}",
       "description": "Los archivos de {aktion}, versión {version}, ya están instalados, pero Home Assistant solo carga las integraciones al iniciarse. Reinicia Home Assistant para aplicar el cambio; después, el aviso desaparecerá."
+    },
+    "ressource_yaml": {
+      "title": "Añade {name} a mano a los recursos del panel",
+      "description": "Tus paneles usan el modo YAML, por eso HAIGS no cambia los recursos. Añade esta línea en tu configuración YAML bajo lovelace → resources y recarga los paneles:\n\n- url: {url}\n  type: module\n\nEste aviso desaparece cuando se desinstala la tarjeta."
     }
   },
   "exceptions": {

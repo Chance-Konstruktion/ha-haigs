@@ -47,6 +47,7 @@
           "github_token": "Jeton GitHub (facultatif)",
           "eintraege": "Dépôts suivis",
           "katalog": "Afficher les dépôts HACS officiels",
+          "karten": "Cartes du tableau de bord",
           "sprache": "Langue"
         }
       },
@@ -90,6 +91,13 @@
         "description": "Affiche les dépôts du catalogue HACS officiel (intégrations, plugins, thèmes) dans la boutique HAIGS, pour qu'une seule boutique suffise dans la barre latérale. Aucun jeton nécessaire ; le catalogue est lu depuis data-v2.hacs.xyz. Le mode développeur ne s'y applique pas.",
         "data": {
           "katalog_anzeigen": "Afficher les dépôts HACS officiels"
+        }
+      },
+      "karten": {
+        "title": "Cartes du tableau de bord",
+        "description": "Après l'installation ou la mise à jour d'une carte (catégorie plugin), HAIGS l'ajoute lui-même aux ressources du tableau de bord, avec la version dans l'adresse pour que le navigateur charge le nouveau fichier. Après la désinstallation, la ressource est supprimée. Seules les ressources sous /local/community/<dossier>/ ou /hacsfiles/<dossier>/ de cette carte sont modifiées. En mode YAML, rien n'est modifié ; un message de réparation indique alors la ligne à ajouter.",
+        "data": {
+          "karten_ressourcen": "Ajouter les cartes installées aux ressources du tableau de bord"
         }
       },
       "entwickler": {
@@ -149,6 +157,10 @@
     "neustart_nach_installation": {
       "title": "Redémarrage nécessaire : {name}",
       "description": "{aktion} de la version {version} est en place sous forme de fichiers — mais Home Assistant ne charge les intégrations qu'au démarrage. Un redémarrage applique la modification ; ce message s'efface ensuite de lui-même."
+    },
+    "ressource_yaml": {
+      "title": "Ajouter {name} à la main aux ressources du tableau de bord",
+      "description": "Vos tableaux de bord utilisent le mode YAML, HAIGS ne modifie donc pas les ressources. Ajoutez cette ligne sous lovelace → resources dans votre configuration YAML puis rechargez les tableaux de bord :\n\n- url: {url}\n  type: module\n\nCe message disparaît lorsque la carte est désinstallée."
     }
   },
   "exceptions": {

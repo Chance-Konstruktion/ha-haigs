@@ -30,6 +30,7 @@ from .installation import (
     rekonstruiere_dateiliste,
 )
 from .neustart import neustart_hinweis
+from .ressourcen import karte_abmelden
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -154,5 +155,16 @@ async def deinstalliere_eintrag(
     lager = getattr(laufzeit, "lager", None)
     if lager is not None:
         await lager.stand_geaendert(schluessel, installiert="", zielweg="")
+    if eintrag.kategorie == "plugin":
+        # Issue #40: eine Ressource ohne Datei bringt nur Fehler ins
+        # Dashboard -- sie geht mit, auch wenn das Eintragen abgeschaltet ist.
+        try:
+            await karte_abmelden(hass, eintrag, stand.pfad)
+        except Exception as fehler:  # noqa: BLE001 - Zusatz, kein Fundament
+            _LOGGER.warning(
+                "%s: Dashboard-Ressource nicht entfernt: %s",
+                eintrag.anzeigename,
+                fehler,
+            )
     neustart_hinweis(hass, eintrag, stand.installiert, "deinstallation", pfad=stand.pfad)
     return ergebnis

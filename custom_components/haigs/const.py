@@ -44,6 +44,11 @@ CONF_ENTWICKLERMODUS = "entwicklermodus"
 #: ohne das Feld bleiben, wie sie waren. Die Oberflaechentexte folgen
 #: weiter der Sprache von Home Assistant (translations/).
 CONF_SPRACHE = "sprache"
+
+#: Option "Dashboard-Karten" (Issue #40): installierte Karten selbst in
+#: die Lovelace-Ressourcen eintragen. An ist die Voreinstellung, wie bei
+#: HACS.
+CONF_KARTEN_RESSOURCEN = "karten_ressourcen"
 SPRACHE_DEUTSCH = "de"
 SPRACHE_ENGLISCH = "en"
 SPRACHEN = (SPRACHE_DEUTSCH, SPRACHE_ENGLISCH)
