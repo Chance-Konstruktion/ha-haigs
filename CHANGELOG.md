@@ -4,6 +4,24 @@ Alle nennenswerten Änderungen an HAIGS. Die Versionen folgen
 [SemVer](https://semver.org/lang/de/); installiert wird aus den
 [GitHub-Releases](https://github.com/Chance-Konstruktion/ha-haigs/releases).
 
+## Unveröffentlicht
+
+### Neu
+- Jede Version wählbar (ha-haigs#5): Der Download-Dialog im Panel bietet
+  alle Releases an (Standard: die neueste), auch ältere zum Nachstellen
+  eines Fehlers. Die update-Entity kann `update.install` mit `version`
+  (Home Assistant: *Bestimmte Version*). Nach einem Downgrade bleibt die
+  neueste als Update angeboten.
+- Belegten Ordner übernehmen: Liegt im Ziel schon eine Handinstallation
+  oder eine Installation aus dem Marketplace, fragt das Panel nach und
+  ersetzt den Ordner nur auf Bestätigung („Übernehmen und installieren“).
+  Danach verwaltet HAIGS ihn wie jede eigene Installation.
+- Französisch für Einrichtung, Optionen, Meldungen und Panel.
+
+### Behoben
+- Fehlermeldungen beim Installieren und Deinstallieren kommen übersetzt
+  (Deutsch, Englisch, Französisch) statt fest auf Deutsch (ha-haigs#5).
+
 ## 0.7.0 — 2026-12-02
 
 ### Neu

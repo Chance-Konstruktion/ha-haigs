@@ -31,6 +31,7 @@ DATEIEN = {
     "strings.json": INTEGRATION / "strings.json",
     "en": INTEGRATION / "translations" / "en.json",
     "de": INTEGRATION / "translations" / "de.json",
+    "fr": INTEGRATION / "translations" / "fr.json",
 }
 
 #: Home Assistant fuellt Uebersetzungen mit str.format -- die

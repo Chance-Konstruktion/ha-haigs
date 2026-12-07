@@ -29,6 +29,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .aktualisierer import HaigsAktualisierer, hole_aktualisierer
 from .const import ATTRIBUT_NAMEN, DOMAIN, STANDARD_SPRACHE, sprache_von
 from .core.aktualisierungen import Fund
+from .core.versionen import normalisiere
 from .core.zielpfade import ist_flach
 from .installation import (
     HalbeInstallation,
@@ -70,6 +71,10 @@ async def async_setup_entry(
     await aktualisierer.async_refresh()
 
     entities: dict[str, HaigsUpdateEntity] = {}
+    # ha-haigs#5: dieselbe Sammlung haengt an der Laufzeit, damit der
+    # Befehl haigs/installieren die Entity findet (getattr: Attrappen).
+    if isinstance(getattr(laufzeit, "update_entities", None), dict):
+        entities = laufzeit.update_entities
 
     def _anlegen(eintrag_obj: Eintrag) -> None:
         entity = HaigsUpdateEntity(laufzeit, aktualisierer, eintrag_obj, eintrag)
@@ -127,7 +132,11 @@ class HaigsUpdateEntity(UpdateEntity):
         self._eintrag = eintrag
         self._aktualisierer = aktualisierer
         self._attr_unique_id = eintrag.storage_key
-        self._attr_supported_features = UpdateEntityFeature.INSTALL
+        # ha-haigs#5: jede Version aus der Release-Liste ist waehlbar
+        # (Downgrade, alte Staende zum Nachstellen eines Fehlers).
+        self._attr_supported_features = (
+            UpdateEntityFeature.INSTALL | UpdateEntityFeature.SPECIFIC_VERSION
+        )
         self._laeuft_gerade = False
 
     @property
@@ -252,13 +261,24 @@ class HaigsUpdateEntity(UpdateEntity):
     async def async_install(
         self, version: str | None = None, backup: bool = False
     ) -> None:
-        """Installiert die neueste Version: Anhang zuerst, sonst Tag-Archiv.
+        """Installiert eine Version: Anhang zuerst, sonst Tag-Archiv.
 
-        Eine bestimmte aeltere Version zu waehlen ist bewusst noch nicht
-        dabei: der Lauf traegt nur die neueste je Eintrag. Das Feld
-        ``version`` wird geprueft und abgewiesen, wenn es nicht die
-        neueste ist -- lieber ehrlich meckern als heimlich das Falsche
-        installieren.
+        Ohne ``version`` die neueste. Mit ``version`` jede, die das
+        Repository als Release (sonst Tag) fuehrt -- auch eine aeltere
+        (ha-haigs#5). Eine Version, die es dort nicht gibt, wird
+        abgewiesen, nicht geraten.
+        """
+        await self.installiere(version)
+
+    async def installiere(
+        self, version: str | None = None, uebernehmen: bool = False
+    ) -> None:
+        """Der eigentliche Lauf -- auch fuer den Befehl ``haigs/installieren``.
+
+        ``uebernehmen`` (ha-haigs#5): ein gefuellter Zielordner, der zu
+        keiner Installation dieses Eintrags gehoert (Handinstallation,
+        Marketplace), wird nur auf ausdruecklichen Wunsch ersetzt -- das
+        Panel fragt vorher nach. Ohne den Wunsch bleibt es beim Ablehnen.
 
         Stufe M4b: der Zielweg wird mit der Version zusammen verzeichnet
         (ohne Weg keine ehrliche Deinstallation), und bei Integrationen
@@ -271,14 +291,7 @@ class HaigsUpdateEntity(UpdateEntity):
         was dort liegt, ist die Wahrheit, die Home Assistant lesen wird.
         """
         fund = self._fund
-        if fund is None or fund.fehler is not None or not fund.tag:
-            raise HomeAssistantError(
-                "kein Stand zum Installieren -- der letzte Lauf schlug fehl"
-            )
-        if version is not None and version != fund.neueste:
-            raise HomeAssistantError(
-                f"nur die neueste Version ({fund.neueste}) ist installierbar"
-            )
+        ziel_tag, ziel_version = await self._waehle_ziel(fund, version)
         self._laeuft_gerade = True
         self._schreibe()
         # Befund #19: flache Kategorien verzeichnen ihre Dateiliste --
@@ -289,7 +302,7 @@ class HaigsUpdateEntity(UpdateEntity):
         # Erstinstallation auf einen vorhandenen, gefuellten Zielordner
         # (Marketplace, Handinstallation) wird abgewiesen, nicht
         # ueberschrieben.
-        bestand = bool(stand_alt.installiert or stand_alt.pfad)
+        bestand = bool(stand_alt.installiert or stand_alt.pfad) or uebernehmen
         # Review zu !50, Befund 2: ein Altbestand aus 0.6.3 traegt Version
         # und Wurzel, aber keine Dateiliste -- ohne Erben der Namen waere
         # das Update eine Sackgasse (Kollision an den eigenen Dateien).
@@ -303,7 +316,7 @@ class HaigsUpdateEntity(UpdateEntity):
                 self.hass,
                 self._forge,
                 self._eintrag_aktuell,
-                fund.tag,
+                ziel_tag,
                 fruehere_dateien=stand_alt.dateien,
                 altbestand=altbestand,
                 bestand=bestand,
@@ -320,13 +333,18 @@ class HaigsUpdateEntity(UpdateEntity):
                     pfad=str(fehlschlag.pfad),
                     dateien=sorted(set(stand_alt.dateien) | set(fehlschlag.dateien)),
                 )
-            raise HomeAssistantError(str(fehlschlag)) from fehlschlag
+            raise HomeAssistantError(
+                str(fehlschlag),
+                translation_domain=DOMAIN,
+                translation_key=fehlschlag.schluessel,
+                translation_placeholders=fehlschlag.platzhalter,
+            ) from fehlschlag
         finally:
             self._laeuft_gerade = False
         pfad = str(ergebnis.pfad)
         await self._staende.setzen(
             self._eintrag.storage_key,
-            installiert=fund.neueste,
+            installiert=ziel_version,
             pfad=pfad,
             dateien=list(ergebnis.dateien),
         )
@@ -337,7 +355,7 @@ class HaigsUpdateEntity(UpdateEntity):
         if self._lager is not None:
             await self._lager.stand_geaendert(
                 self._eintrag.storage_key,
-                installiert=fund.neueste,
+                installiert=ziel_version,
                 zielweg=pfad,
             )
         self._schreibe()
@@ -371,7 +389,7 @@ class HaigsUpdateEntity(UpdateEntity):
         neustart_hinweis(
             self.hass,
             self._eintrag_aktuell,
-            fund.neueste,
+            ziel_version,
             "installation",
             mit_dialog=mit_dialog,
             pfad=pfad,
@@ -379,5 +397,50 @@ class HaigsUpdateEntity(UpdateEntity):
         _LOGGER.info(
             "%s auf %s installiert",
             self._eintrag_aktuell.anzeigename,
-            fund.neueste,
+            ziel_version,
+        )
+
+    async def _waehle_ziel(
+        self, fund: Fund | None, version: str | None
+    ) -> tuple[str, str]:
+        """Tag und Versionsnamen der gewuenschten Installation.
+
+        Ohne Wunsch (oder mit der neuesten) traegt der letzte Fund.
+        Sonst wird die Release-Liste des Repositorys befragt (Tags als
+        Rueckfall, wie beim Update-Lauf) -- verglichen wird ohne
+        fuehrendes ``v``, so dass ``1.2.0`` und ``v1.2.0`` dasselbe sind.
+        """
+        if version is None or (
+            fund is not None
+            and fund.fehler is None
+            and fund.tag
+            and normalisiere(version) == normalisiere(fund.neueste)
+        ):
+            if fund is None or fund.fehler is not None or not fund.tag:
+                raise HomeAssistantError(
+                    "kein Stand zum Installieren -- der letzte Lauf schlug fehl",
+                    translation_domain=DOMAIN,
+                    translation_key="kein_stand",
+                )
+            return fund.tag, fund.neueste
+        gesucht = normalisiere(version)
+        pfad = self._eintrag_aktuell.identitaet.full_name
+        tags: list[str] = []
+        try:
+            tags = [release.tag for release in await self._forge.releases(pfad)]
+        except Exception as fehler:  # noqa: BLE001 - Tags sind der Rueckfall
+            _LOGGER.debug("Releases zu %s gescheitert: %s", pfad, fehler)
+        if not any(normalisiere(tag) == gesucht for tag in tags):
+            try:
+                tags = tags + list(await self._forge.tags(pfad))
+            except Exception as fehler:  # noqa: BLE001
+                _LOGGER.debug("Tags zu %s gescheitert: %s", pfad, fehler)
+        for tag in tags:
+            if tag == version or normalisiere(tag) == gesucht:
+                return tag, normalisiere(tag)
+        raise HomeAssistantError(
+            f"Version {version!r} gibt es in {pfad} nicht",
+            translation_domain=DOMAIN,
+            translation_key="version_unbekannt",
+            translation_placeholders={"version": version, "repository": pfad},
         )
