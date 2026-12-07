@@ -41,6 +41,51 @@ UMLEITUNGS_OEFFNER = oeffner()
 BESITZER = os.environ.get("GITHUB_OWNER", "Chance-Konstruktion").strip()
 
 
+#: Hand geschriebene Notizen je Version, fuer die Nutzer auf GitHub (englisch).
+NOTIZ_ORDNER = Path("auslieferung") / "release-notizen"
+
+
+def _changelog_abschnitt(changelog: str, version: str) -> str:
+    """Der Abschnitt ``## <version> ...`` aus CHANGELOG.md, ohne Ueberschrift."""
+    drin, abschnitt = False, []
+    for zeile in changelog.splitlines():
+        if zeile.startswith("## "):
+            if drin:
+                break
+            kopf = zeile[3:].strip()
+            drin = kopf == version or kopf.startswith(version + " ")
+            continue
+        if drin:
+            abschnitt.append(zeile)
+    return "\n".join(abschnitt).strip()
+
+
+def release_text(tag: str, wurzel: Path) -> str:
+    """Der Text des GitHub-Release: was sich fuer die Nutzer aendert.
+
+    Zuerst ``auslieferung/release-notizen/<tag>.md`` (von Hand, englisch),
+    sonst der Abschnitt der Version aus ``CHANGELOG.md``. Gibt es beides
+    nicht, entsteht KEIN Release mit Platzhaltertext: lieber rot als ein
+    Eintrag, in dem nichts Brauchbares steht (Chris, 07.12.2026).
+    """
+    notiz = wurzel / NOTIZ_ORDNER / f"{tag}.md"
+    if notiz.is_file():
+        text = notiz.read_text(encoding="utf-8").strip()
+        if text:
+            return text
+    changelog = wurzel / "CHANGELOG.md"
+    if changelog.is_file():
+        abschnitt = _changelog_abschnitt(
+            changelog.read_text(encoding="utf-8"), tag.removeprefix("v")
+        )
+        if abschnitt:
+            return abschnitt
+    raise ValueError(
+        f"keine Release-Notizen fuer {tag}: weder {NOTIZ_ORDNER}/{tag}.md "
+        "noch ein Abschnitt in CHANGELOG.md"
+    )
+
+
 class GithubFehler(Exception):
     """Was GitHub abgelehnt hat -- Code und Klartext, ohne urllib.
 
@@ -113,18 +158,11 @@ def main(ruf=_ruf) -> int:
         return 1
     archiv = archive[0]
 
-    text = "\n".join(
-        [
-            f"Automatisch aus dem Tag `{tag}` erzeugt.",
-            "",
-            f"Zum Installieren `{archiv.name}` herunterladen und in das",
-            "Home-Assistant-Konfigurationsverzeichnis entpacken --",
-            "siehe [README.md](../../blob/main/README.md).",
-            "",
-            f"Entwickelt wird im GitLab: {os.environ.get('CI_PROJECT_URL', '')}",
-            "Dieses Repository ist die Installationsquelle fuer HACS.",
-        ]
-    )
+    try:
+        text = release_text(tag, Path("."))
+    except ValueError as fehler:
+        print(f"FEHLER: {fehler}", file=sys.stderr)
+        return 1
 
     eintrag = _vorhandener_release(repo, tag, token, ruf)
     if eintrag:

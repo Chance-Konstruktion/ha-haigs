@@ -17,9 +17,11 @@ Der Transport ist die Naht: die Tests legen eine Attrappe hinein, es
 geht nie ein Byte ins Netz.
 """
 
+from pathlib import Path
+
 import pytest
 
-from auslieferung.github_verkuenden import GithubFehler, main
+from auslieferung.github_verkuenden import GithubFehler, main, release_text
 
 
 class Attrappe:
@@ -55,6 +57,11 @@ def bahn(tmp_path, monkeypatch):
     """Ein ausgeliefertes dist/ mit genau einem ZIP, wie die CI es baut."""
     (tmp_path / "dist").mkdir()
     (tmp_path / "dist" / "haigs-v0.3.0.zip").write_bytes(b"PK\x03\x04-die-bytes")
+    (tmp_path / "CHANGELOG.md").write_text(
+        "# Aenderungen\n\n## 0.3.0 — 2026-01-01\n\n### Neu\n- Etwas Echtes.\n\n"
+        "## 0.2.0 — 2025-12-01\n\n- Alt.\n",
+        encoding="utf-8",
+    )
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("CI_COMMIT_TAG", "v0.3.0")
     monkeypatch.setenv("CI_PROJECT_NAME", "haigs")
@@ -183,3 +190,35 @@ def test_github_repo_sticht_den_projektnamen(bahn, monkeypatch):
     assert attrappe.aufrufe[0]["adresse"].endswith(
         "/repos/Chance-Konstruktion/ha-haigs/releases/tags/v0.3.0"
     )
+
+
+def test_text_kommt_aus_dem_changelog(bahn):
+    """Ohne eigene Notiz: der Abschnitt der Version aus CHANGELOG.md."""
+    text = release_text("v0.3.0", bahn)
+    assert "Etwas Echtes." in text
+    assert "Alt." not in text
+    assert "Automatisch" not in text
+
+
+def test_eigene_notiz_geht_vor(bahn):
+    """auslieferung/release-notizen/<tag>.md schlaegt den CHANGELOG."""
+    ordner = bahn / "auslieferung" / "release-notizen"
+    ordner.mkdir(parents=True)
+    (ordner / "v0.3.0.md").write_text("## What's new\n- Real notes.\n", encoding="utf-8")
+    assert release_text("v0.3.0", bahn).startswith("## What's new")
+
+
+def test_ohne_notizen_kein_release(bahn, capsys):
+    """Weder Notiz noch Abschnitt: rot, und GitHub wird nicht angefasst."""
+    (bahn / "CHANGELOG.md").write_text("# Aenderungen\n", encoding="utf-8")
+    attrappe = Attrappe([])
+    assert main(attrappe) == 1
+    assert attrappe.aufrufe == []
+    assert "keine Release-Notizen" in capsys.readouterr().err
+
+
+def test_echte_notiz_fuer_v080_liegt_bei():
+    """Die Notizen fuer v0.8.0 liegen im Repo und sind kein Platzhalter."""
+    wurzel = Path(__file__).resolve().parents[1]
+    text = release_text("v0.8.0", wurzel)
+    assert "Install any version" in text
