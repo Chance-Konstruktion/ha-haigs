@@ -10,7 +10,10 @@ from homeassistant.exceptions import HomeAssistantError
 
 from custom_components.haigs import services as service_module
 from custom_components.haigs.const import DOMAIN
-from custom_components.haigs.deinstallation import DeinstallationNichtMoeglich, NichtsInstalliert
+from custom_components.haigs.deinstallation import (
+    DeinstallationNichtMoeglich,
+    NichtsInstalliert,
+)
 from tests_ha.test_m4b import (
     STORAGE_KEY,
     eintrag_daten,
@@ -45,7 +48,10 @@ async def test_drei_admin_dienste_werden_registriert(
 
 
 async def test_install_nutzt_die_update_entity_mit_version_und_uebernehmen(
-    hass: HomeAssistant, sitzung_einpflanzen, hass_storage, monkeypatch: pytest.MonkeyPatch
+    hass: HomeAssistant,
+    sitzung_einpflanzen,
+    hass_storage,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _, laufzeit = await _eingerichtet(hass, sitzung_einpflanzen, hass_storage)
     entity = laufzeit.update_entities[STORAGE_KEY]

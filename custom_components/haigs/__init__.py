@@ -62,8 +62,8 @@ from .core.schmiede import schmiede
 from .eintraege import Eintraege
 from .frontend import richten as oberflaeche_richten
 from .lager import Lager
-from .websocket_api import BEFEHLE
 from .services import async_register_services
+from .websocket_api import BEFEHLE
 
 _LOGGER = logging.getLogger(__name__)
 
