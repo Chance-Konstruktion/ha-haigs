@@ -1,0 +1,204 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "将 HAIGS 连接到实例",
+        "description": "实例地址及其提供商。“auto”会询问实例本身（两三个小请求），对 gitlab.com、codeberg.org、gitea.com 和自建服务器同样适用；若自动检测无法判断，请手动选择提供商。只需填写主机地址即可，粘贴的链接会自动截短为主机地址。公开实例无需令牌，私有实例通常需要只读令牌。对未启用 TLS 的实例请显式输入 http://，此时令牌将以明文发送。仅对使用自签名证书的实例才关闭“验证 TLS 证书”。",
+        "data": {
+          "host": "实例主机",
+          "provider": "提供商（auto = 自动检测）",
+          "token": "具有读取权限的访问令牌（可选）",
+          "verify_ssl": "验证 TLS 证书",
+          "sprache": "实体属性的语言"
+        }
+      },
+      "reauth_confirm": {
+        "title": "更新 {host} 的访问令牌",
+        "description": "该实例的令牌缺失或已失效（{grund}）。请输入具有读取权限的令牌；主机、提供商和 TLS 设置保持不变。",
+        "data": {
+          "token": "具有读取权限的访问令牌"
+        }
+      }
+    },
+    "error": {
+      "token_reicht_nicht": "令牌缺失或权限不足——{grund}",
+      "verbindung_fehlgeschlagen": "连接失败——{grund}",
+      "host_nicht_erreichbar": "实例无法访问——{grund}",
+      "host_leer": "请填写主机地址",
+      "anbieter_unerkannt": "该地址没有 GitLab、Gitea 或 Forgejo 响应——请手动选择提供商——{grund}",
+      "anbieter_unbekannt": "该提供商不存在"
+    },
+    "abort": {
+      "already_configured": "该实例已配置",
+      "reauth_erfolgreich": "令牌已更新；条目已重新加载。",
+      "eintrag_verschwunden": "要续期的条目已不存在"
+    },
+    "create_entry": {
+      "verbunden": "已连接到 {host}（{anbieter}）——{anzahl} 个项目带有 hacs 主题"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "menu_options": {
+          "abstand": "心跳间隔",
+          "entwickler": "开发者模式",
+          "repository": "添加自定义存储库",
+          "eintraege": "已关注的存储库",
+          "katalog": "显示 HACS 官方存储库",
+          "sprache": "语言"
+        }
+      },
+      "abstand": {
+        "title": "心跳间隔",
+        "data": {
+          "abstand_minuten": "轮询间隔（分钟）"
+        }
+      },
+      "repository": {
+        "title": "添加自定义存储库",
+        "description": "项目的完整地址，例如 https://{host}/group/project。主题 hacs 并非必需——它只用于发现。",
+        "data": {
+          "adresse": "项目地址"
+        }
+      },
+      "kategorie": {
+        "title": "{name} 的类别",
+        "description": "{host} 上的 {name}。主题：{themen}",
+        "data": {
+          "kategorie": "存储库的类别"
+        }
+      },
+      "eintraege": {
+        "title": "已关注的存储库",
+        "description": "当前关注：\n{liste}",
+        "data": {
+          "entfernen": "要移除的存储库",
+          "dateien_deinstallieren": "同时移除已安装的文件"
+        }
+      },
+      "katalog": {
+        "title": "HACS 官方存储库",
+        "description": "在 HAIGS 商店中显示 HACS 官方目录的存储库（集成、插件、主题），侧边栏一个商店入口就足够了。无需令牌；目录从 data-v2.hacs.xyz 读取。开发者模式不适用于它。",
+        "data": {
+          "katalog_anzeigen": "显示 HACS 官方存储库"
+        }
+      },
+      "entwickler": {
+        "title": "开发者模式",
+        "description": "HAIGS 不装发行版，而是安装各存储库默认分支的最新状态——每次推送后立即可下载。版本号形如 main@1a2b3c4。用于测试自己的开发成果；日常使用时请关闭。",
+        "data": {
+          "entwicklermodus": "加载默认分支而非发行版"
+        }
+      },
+      "sprache": {
+        "title": "语言",
+        "description": "HAIGS 更新实体上属性名称的语言。默认为德语；英语使用 source、published_at、category、prereleases 和 error。",
+        "data": {
+          "sprache": "语言"
+        }
+      }
+    },
+    "error": {
+      "adresse_ungueltig": "不是完整的存储库地址——{grund}",
+      "anderer_host": "此条目关注的是 {eigener}；而该地址指向 {host}。请将该实例配置为单独的条目。",
+      "nicht_gefunden": "该地址下没有项目——{grund}",
+      "verbindung_fehlgeschlagen": "连接失败——{grund}",
+      "host_nicht_erreichbar": "实例无法访问——{grund}",
+      "bereits_vorhanden": "已关注——{grund}",
+      "kategorie_unbekannt": "未知类别——{grund}",
+      "nicht_bereit": "集成尚未就绪，请稍后重试",
+      "nicht_mehr_da": "该存储库已被移除",
+      "deinstallation_nicht_moeglich": "文件也无法移除——{grund}"
+    },
+    "abort": {
+      "liste_leer": "尚未关注任何存储库",
+      "katalog_entfernt": "HACS 目录条目已移除。"
+    }
+  },
+  "issues": {
+    "token_problem": {
+      "title": "{host} 的令牌已失效",
+      "description": "最近几次更新运行均因授权错误失败。请检查该 GitLab 实例的令牌；HAIGS 会自动重试，成功后此消息会自动清除。"
+    },
+    "repo_verschwunden": {
+      "title": "存储库已消失：{name}",
+      "description": "实例报告该存储库已不存在。原因：{grund}。请将其从列表中移除，或恢复该项目。"
+    },
+    "repo_krank": {
+      "title": "存储库报告错误：{name}",
+      "description": "该存储库的更新检查持续失败。原因：{grund}。其他存储库不受影响。"
+    },
+    "kategorie_gendert": {
+      "title": "类别不再匹配：{name}",
+      "description": "所有者已将此存储库标记为“{neue}”（主题 hacs-{neue}），但它在此处注册的类别是“{alte}”。请确认哪个才是预期的；当主题与注册的类别重新一致后，此消息会自动清除。"
+    },
+    "ablage_unlesbar": {
+      "title": "{host} 的存储中有无法读取的条目",
+      "description": "{anzahl} 条已存储的条目无法读取，已被跳过。未删除任何内容。下次保存列表时将只写入可读条目；存储清理干净并重启后，此消息会消失。"
+    },
+    "neustart_nach_installation": {
+      "title": "需要重启：{name}",
+      "description": "{aktion}（版本 {version}）已作为文件就位——但 Home Assistant 只在启动时加载集成。重启后更改才会生效；随后此提示会自动清除。"
+    }
+  },
+  "exceptions": {
+    "kein_stand": {
+      "message": "无可安装内容——上次更新检查失败"
+    },
+    "version_unbekannt": {
+      "message": "版本 {version} 在 {repository} 中不存在"
+    },
+    "installation_fehlgeschlagen": {
+      "message": "安装失败：{grund}"
+    },
+    "kein_zip": {
+      "message": "压缩包不是 ZIP 文件；非 ZIP 的发行版附件不会被安装"
+    },
+    "archiv_abgewiesen": {
+      "message": "压缩包在读取前即被拒绝：{grund}"
+    },
+    "metadaten_zu_gross": {
+      "message": "{datei} 超过 {grenze} 字节的元数据上限"
+    },
+    "domain_mehrfach": {
+      "message": "集成 {domain} 在压缩包中出现多次：{orte}"
+    },
+    "domain_passt_nicht": {
+      "message": "压缩包声明 custom_components/{ordner}/，与域 {domain} 不匹配——文件夹名称必须与 manifest.json 一致"
+    },
+    "manifest_fehlt": {
+      "message": "压缩包中缺少 manifest.json 或其出现多次——没有它 Home Assistant 无法识别集成"
+    },
+    "manifest_untauglich": {
+      "message": "manifest.json 不可用：{grund}"
+    },
+    "manifest_ohne_domain": {
+      "message": "manifest.json 未指明域"
+    },
+    "datei_belegt": {
+      "message": "{datei} 已存在且不属于本次安装——请先移除另一个安装，或重命名该文件"
+    },
+    "dateisystem_versagt": {
+      "message": "写入 {ordner} 时文件系统出错：{grund}"
+    },
+    "ordner_belegt": {
+      "message": "{pfad} 已存在，且其中的内容并非由 HAIGS 安装（手动安装或来自 Marketplace）。HAIGS 不会静默覆盖：请在 HAIGS 面板中使用“接管并安装”来替换。"
+    },
+    "hacs_json_kaputt": {
+      "message": "hacs.json 不是有效的 JSON：{grund}"
+    },
+    "pfad_untauglich": {
+      "message": "已安装的路径不可用：{pfad}——卸载只会处理已知的类别文件夹"
+    },
+    "nichts_installiert": {
+      "message": "{pfad} 下没有任何已安装内容——已被移除？"
+    },
+    "geteilte_wurzel": {
+      "message": "{pfad} 被多个安装共享——没有记录在案的文件清单时不会将其移除；请重新安装一次，之后即可干净移除"
+    },
+    "ziel_unbeweglich": {
+      "message": "无法移走目标：{grund}"
+    }
+  }
+}

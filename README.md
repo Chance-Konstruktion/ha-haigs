@@ -6,7 +6,7 @@
   <img src="logo.png" alt="HAIGS logo" width="192">
 </p>
 
-> 🇬🇧 English · [🇩🇪 Deutsch](README.de.md)
+> 🇬🇧 English · [🇩🇪 Deutsch](README.de.md) · [🇨🇳 简体中文](README.zh-Hans.md)
 
 A store for Home Assistant custom components that live on **GitLab**,
 **Gitea** or **Forgejo** ([Codeberg](https://codeberg.org)) instead of

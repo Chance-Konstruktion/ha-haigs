@@ -32,6 +32,7 @@ DATEIEN = {
     "en": INTEGRATION / "translations" / "en.json",
     "de": INTEGRATION / "translations" / "de.json",
     "fr": INTEGRATION / "translations" / "fr.json",
+    "zh-Hans": INTEGRATION / "translations" / "zh-Hans.json",  # ha-haigs#36
 }
 
 #: Home Assistant fuellt Uebersetzungen mit str.format -- die
@@ -85,7 +86,9 @@ def test_alle_sprachen_haben_dieselbe_form():
 def test_platzhalter_stehen_in_jeder_sprache():
     """{grund}, {host} und Co. muessen ueberall identisch auftauchen."""
     quelle = _lade("strings.json")
-    for name in ("en", "de"):
+    for name in DATEIEN:  # alle angezeigten Sprachen, zh-Hans inklusive (ha-haigs#36)
+        if name == "strings.json":
+            continue
         sprache = _lade(name)
         for schluessel, text in sorted(quelle.items()):
             erwartet = sorted(_PLATZHALTER.findall(text))
