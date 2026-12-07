@@ -29,9 +29,7 @@ from tests_ha.test_m4b import (
 
 async def _eingerichtet(hass, sitzung_einpflanzen, hass_storage):
     speichern(hass_storage, [eintrag_daten()])
-    sitzung_einpflanzen(
-        [herzschlag(), stammdaten(), releases(release_objekt("v1.2.0"))]
-    )
+    sitzung_einpflanzen([herzschlag(), stammdaten(), releases(release_objekt("v1.2.0"))])
     mock = mock_eintrag()
     await richten(hass, mock)
     return mock, hass.data[DOMAIN][mock.entry_id]

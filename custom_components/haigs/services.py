@@ -101,12 +101,8 @@ def async_register_services(hass: HomeAssistant) -> None:
     async def check_now(call: ServiceCall) -> None:
         await erneuern(hass)
 
-    async_register_admin_service(
-        hass, DOMAIN, "install", install, schema=INSTALL_SCHEMA
-    )
-    async_register_admin_service(
-        hass, DOMAIN, "remove", remove, schema=REMOVE_SCHEMA
-    )
+    async_register_admin_service(hass, DOMAIN, "install", install, schema=INSTALL_SCHEMA)
+    async_register_admin_service(hass, DOMAIN, "remove", remove, schema=REMOVE_SCHEMA)
     async_register_admin_service(
         hass, DOMAIN, "check_now", check_now, schema=CHECK_NOW_SCHEMA
     )
