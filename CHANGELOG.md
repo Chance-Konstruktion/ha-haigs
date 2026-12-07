@@ -4,6 +4,24 @@ Alle nennenswerten Änderungen an HAIGS. Die Versionen folgen
 [SemVer](https://semver.org/lang/de/); installiert wird aus den
 [GitHub-Releases](https://github.com/Chance-Konstruktion/ha-haigs/releases).
 
+## 26.1208 — 2026-12-08
+
+Neues Versionsschema: Jahr.MonatTag (26.1208 = 8. Dezember 2026). Home
+Assistant und HACS sortieren es richtig nach 0.8.0 ein.
+
+### Neu
+- Sechs Sprachen: Chinesisch (ha-haigs#36), Russisch und Spanisch kommen
+  zu Deutsch, Englisch und Französisch dazu, für Einrichtung, Optionen,
+  Meldungen und das ganze Panel. zh-Hant-Nutzer bekommen Chinesisch
+  (vereinfacht) statt Englisch.
+- Jedes Release trägt `haigs.zip` mit festem Namen; `hacs.json` nennt es
+  (`zip_release`), HACS installiert es direkt.
+
+### Geändert
+- Die GitHub-Release-Notizen kommen aus `auslieferung/release-notizen/`
+  oder dem CHANGELOG. Ohne Notizen entsteht kein Release mehr (0.8.0 ging
+  mit einem Platzhaltertext hinaus).
+
 ## 0.8.0 — 2026-12-07
 
 ### Neu

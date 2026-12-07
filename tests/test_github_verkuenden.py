@@ -294,3 +294,11 @@ def test_echte_notiz_fuer_v080_liegt_bei():
     wurzel = Path(__file__).resolve().parents[1]
     text = release_text("v0.8.0", wurzel)
     assert "Install any version" in text
+
+
+def test_notiz_fuer_26_1208_liegt_bei():
+    """26.1208 geht nur mit echten Notizen hinaus: sechs Sprachen, Versionswahl."""
+    wurzel = Path(__file__).resolve().parents[1]
+    text = release_text("v26.1208", wurzel)
+    assert "six languages" in text
+    assert "Pick any version" in text
