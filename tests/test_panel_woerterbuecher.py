@@ -2,8 +2,9 @@
 
 ``panel.js`` haelt zwei Woerterbuecher (``TEXTE`` fuer die alte
 Bedienung, ``LADEN_TEXTE`` fuer den HACS-Laden) mit je einem Block
-pro Sprache: ``de``, ``en``, ``fr`` (ha-haigs#5) und ``zh-Hans``
-(ha-haigs#36). Ein vergessener Schluessel waere im Betrieb ein
+pro Sprache: ``de``, ``en``, ``fr`` (ha-haigs#5), ``zh-Hans``
+(ha-haigs#36), ``ru`` und ``es`` (26.1208). Ein vergessener Schluessel
+waere im Betrieb ein
 leeres Etikett -- das Panel zeigt dann ``undefined``. Diese Pruefung
 liest die Datei (kein Import, kein Node, kein Raten) und wiegt:
 
@@ -264,6 +265,8 @@ def test_sprache_mappt_auf_einen_vorhandenen_block() -> None:
         "dafuer gibt es keinen Woerterbuch-Block"
     )
     assert "zh-Hans" in gemappt, "zh-Hans fehlt in sprache() (ha-haigs#36)"
+    for code in ("ru", "es"):  # 26.1208
+        assert code in gemappt, f"{code} fehlt in sprache()"
     assert re.search(r'code\.startsWith\("zh"\)', quelltext), (
         "zh muss vor dem Rueckfall auf en geprueft werden -- "
         "auch zh-Hant-Nutzer bekommen so Chinesisch"

@@ -1,0 +1,204 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectar HAIGS a una instancia",
+        "description": "Dirección de la instancia y su proveedor. «auto» pregunta a la propia instancia (dos o tres peticiones pequeñas) y sirve tanto para gitlab.com, codeberg.org y gitea.com como para servidores propios; elige un proveedor concreto si la detección automática no se decide. Basta con el host; un enlace pegado se acorta a él. Las instancias públicas funcionan sin token, las privadas suelen necesitar un token de lectura. Escribe http:// de forma explícita para una instancia sin TLS; el token se envía entonces sin cifrar. Desactiva «Verificar el certificado TLS» solo para instancias con un certificado autofirmado.",
+        "data": {
+          "host": "Host de la instancia",
+          "provider": "Proveedor (auto = detectar)",
+          "token": "Token de acceso con permiso de lectura (opcional)",
+          "verify_ssl": "Verificar el certificado TLS",
+          "sprache": "Idioma de los atributos de las entidades"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Renovar el token de acceso de {host}",
+        "description": "El token de esta instancia falta o ya no funciona ({grund}). Introduce un token con permiso de lectura; el host, el proveedor y los ajustes de TLS no cambian.",
+        "data": {
+          "token": "Token de acceso con permiso de lectura"
+        }
+      }
+    },
+    "error": {
+      "token_reicht_nicht": "Token ausente o insuficiente — {grund}",
+      "verbindung_fehlgeschlagen": "La conexión falló — {grund}",
+      "host_nicht_erreichbar": "Instancia inaccesible — {grund}",
+      "host_leer": "Indica un host",
+      "anbieter_unerkannt": "Allí no respondió ningún GitLab, Gitea ni Forgejo — elige el proveedor a mano — {grund}",
+      "anbieter_unbekannt": "Este proveedor no existe"
+    },
+    "abort": {
+      "already_configured": "Esta instancia ya está configurada",
+      "reauth_erfolgreich": "Token renovado; la entrada se ha recargado.",
+      "eintrag_verschwunden": "La entrada que se iba a renovar ya no existe"
+    },
+    "create_entry": {
+      "verbunden": "Conectado a {host} ({anbieter}) — {anzahl} proyectos tienen el tema hacs"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "menu_options": {
+          "abstand": "Intervalo de sondeo",
+          "entwickler": "Modo desarrollador",
+          "repository": "Añadir un repositorio propio",
+          "eintraege": "Repositorios seguidos",
+          "katalog": "Mostrar los repositorios oficiales de HACS",
+          "sprache": "Idioma"
+        }
+      },
+      "abstand": {
+        "title": "Intervalo de sondeo",
+        "data": {
+          "abstand_minuten": "Intervalo entre consultas, en minutos"
+        }
+      },
+      "repository": {
+        "title": "Añadir un repositorio propio",
+        "description": "Dirección completa del proyecto, p. ej. https://{host}/group/project. El tema hacs no es necesario -- solo importa para el descubrimiento.",
+        "data": {
+          "adresse": "Dirección del proyecto"
+        }
+      },
+      "kategorie": {
+        "title": "Categoría de {name}",
+        "description": "{name} en {host}. Temas: {themen}",
+        "data": {
+          "kategorie": "Categoría del repositorio"
+        }
+      },
+      "eintraege": {
+        "title": "Repositorios seguidos",
+        "description": "Seguidos actualmente:\n{liste}",
+        "data": {
+          "entfernen": "Repositorio que se quitará",
+          "dateien_deinstallieren": "Quitar también los archivos instalados"
+        }
+      },
+      "katalog": {
+        "title": "Repositorios oficiales de HACS",
+        "description": "Muestra los repositorios del catálogo oficial de HACS (integraciones, plugins, temas) en la tienda de HAIGS, así basta con una sola tienda en la barra lateral. No hace falta token; el catálogo se lee de data-v2.hacs.xyz. El modo desarrollador no se aplica a él.",
+        "data": {
+          "katalog_anzeigen": "Mostrar los repositorios oficiales de HACS"
+        }
+      },
+      "entwickler": {
+        "title": "Modo desarrollador",
+        "description": "En lugar de versiones publicadas, HAIGS instala el último estado de la rama principal de cada repositorio – cada push se puede descargar al momento. Las versiones se ven entonces como main@1a2b3c4. Pensado para probar tu propio trabajo; vuelve a desactivarlo para el uso diario.",
+        "data": {
+          "entwicklermodus": "Cargar la rama principal en lugar de las versiones"
+        }
+      },
+      "sprache": {
+        "title": "Idioma",
+        "description": "Idioma de los nombres de atributo en las entidades de actualización de HAIGS. El alemán es el predeterminado; el inglés usa source, published_at, category, prereleases y error.",
+        "data": {
+          "sprache": "Idioma"
+        }
+      }
+    },
+    "error": {
+      "adresse_ungueltig": "No es una dirección de repositorio completa -- {grund}",
+      "anderer_host": "Esta entrada sigue {eigener}; la dirección apunta a {host}. Configura esa instancia como una entrada propia.",
+      "nicht_gefunden": "Allí no hay ningún proyecto -- {grund}",
+      "verbindung_fehlgeschlagen": "La conexión falló -- {grund}",
+      "host_nicht_erreichbar": "Instancia inaccesible -- {grund}",
+      "bereits_vorhanden": "Ya se sigue -- {grund}",
+      "kategorie_unbekannt": "Categoría desconocida -- {grund}",
+      "nicht_bereit": "La integración no está lista; inténtalo de nuevo en breve",
+      "nicht_mehr_da": "Este repositorio ya se quitó",
+      "deinstallation_nicht_moeglich": "No se pudieron quitar también los archivos -- {grund}"
+    },
+    "abort": {
+      "liste_leer": "Todavía no se sigue ningún repositorio",
+      "katalog_entfernt": "Se quitó la entrada del catálogo de HACS."
+    }
+  },
+  "issues": {
+    "token_problem": {
+      "title": "El token de {host} ya no funciona",
+      "description": "Las últimas comprobaciones de actualizaciones fallaron con un error de autorización. Revisa el token de esta instancia de GitLab; HAIGS lo reintenta por sí solo y borra este mensaje cuando vuelva a funcionar."
+    },
+    "repo_verschwunden": {
+      "title": "Repositorio desaparecido: {name}",
+      "description": "El GitLab indica que este repositorio ya no existe. Motivo: {grund}. Quítalo de la lista o restaura el proyecto."
+    },
+    "repo_krank": {
+      "title": "El repositorio informa de errores: {name}",
+      "description": "La comprobación de actualizaciones falla una y otra vez para este repositorio. Motivo: {grund}. Los demás repositorios no se ven afectados."
+    },
+    "kategorie_gendert": {
+      "title": "La categoría ya no coincide: {name}",
+      "description": "El propietario marcó este repositorio como «{neue}» (tema hacs-{neue}), pero aquí está registrado como «{alte}». Comprueba cuál es la correcta; este mensaje desaparece cuando el tema y la categoría registrada vuelvan a coincidir."
+    },
+    "ablage_unlesbar": {
+      "title": "Entradas ilegibles en el almacenamiento de {host}",
+      "description": "{anzahl} entradas guardadas no se pudieron leer y se omitieron. No se borró nada. La próxima vez que se guarde la lista solo se escribirán las entradas legibles; este mensaje desaparece tras un reinicio cuando el almacenamiento esté limpio."
+    },
+    "neustart_nach_installation": {
+      "title": "Reinicio necesario: {name}",
+      "description": "{aktion} de la versión {version} ya está en los archivos — pero Home Assistant solo carga las integraciones al arrancar. Un reinicio aplica el cambio; después este aviso desaparece solo."
+    }
+  },
+  "exceptions": {
+    "kein_stand": {
+      "message": "Nada que instalar -- la última comprobación de actualizaciones falló"
+    },
+    "version_unbekannt": {
+      "message": "La versión {version} no existe en {repository}"
+    },
+    "installation_fehlgeschlagen": {
+      "message": "La instalación falló: {grund}"
+    },
+    "kein_zip": {
+      "message": "El archivo no es un ZIP; un adjunto de versión que no sea ZIP no se instala"
+    },
+    "archiv_abgewiesen": {
+      "message": "El archivo se rechazó antes de leerlo: {grund}"
+    },
+    "metadaten_zu_gross": {
+      "message": "{datei} supera el límite de metadatos de {grenze} bytes"
+    },
+    "domain_mehrfach": {
+      "message": "La integración {domain} aparece más de una vez en el archivo: {orte}"
+    },
+    "domain_passt_nicht": {
+      "message": "El archivo anuncia custom_components/{ordner}/, que no coincide con el dominio {domain} -- el nombre de la carpeta y manifest.json deben coincidir"
+    },
+    "manifest_fehlt": {
+      "message": "manifest.json falta en el archivo o aparece más de una vez -- sin él, Home Assistant no conoce la integración"
+    },
+    "manifest_untauglich": {
+      "message": "manifest.json no es utilizable: {grund}"
+    },
+    "manifest_ohne_domain": {
+      "message": "manifest.json no indica ningún dominio"
+    },
+    "datei_belegt": {
+      "message": "{datei} ya existe y no pertenece a esta instalación -- quita primero la otra instalación o cambia el nombre del archivo"
+    },
+    "dateisystem_versagt": {
+      "message": "El sistema de archivos falló al escribir en {ordner}: {grund}"
+    },
+    "ordner_belegt": {
+      "message": "{pfad} ya existe con contenido que no instaló HAIGS (instalación manual o Marketplace). HAIGS no lo sobrescribe en silencio: usa «Hacerse cargo e instalar» en el panel de HAIGS para sustituirlo."
+    },
+    "hacs_json_kaputt": {
+      "message": "hacs.json no es un JSON válido: {grund}"
+    },
+    "pfad_untauglich": {
+      "message": "Ruta instalada no utilizable: {pfad} -- la desinstalación solo toca carpetas de categoría conocidas"
+    },
+    "nichts_installiert": {
+      "message": "No hay nada instalado en {pfad} -- ¿ya se quitó?"
+    },
+    "geteilte_wurzel": {
+      "message": "{pfad} lo comparten varias instalaciones -- sin una lista de archivos registrada no se quita; reinstala una vez y después se podrá quitar limpiamente"
+    },
+    "ziel_unbeweglich": {
+      "message": "El destino no se puede apartar: {grund}"
+    }
+  }
+}
