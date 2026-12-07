@@ -149,6 +149,13 @@ async def test_belegter_ordner_und_uebernehmen(
     assert not antwort["success"], antwort
     assert antwort["error"]["code"] == "ordner_belegt"
     assert antwort["error"]["message"] == f"custom_components/{domain}"
+    # Schluessel + Platzhalter reisen mit -- das Panel uebersetzt selbst.
+    assert antwort["error"]["translation_key"] == "ordner_belegt"
+    assert antwort["error"]["translation_domain"] == "haigs"
+    assert (
+        antwort["error"]["translation_placeholders"]["pfad"]
+        == f"custom_components/{domain}"
+    )
     assert (ziel / "von_hand.py").exists()  # abgelehnt statt ueberschrieben
 
     antwort = await frage(

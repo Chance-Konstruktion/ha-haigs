@@ -1102,6 +1102,15 @@ class HaigsPanel extends HTMLElement {
     this._kinder_hass();
     if (erste) {
       this._start();
+      // ha-haigs#5: die Fehlertexte (Abschnitt exceptions) in der Sprache
+      // des Nutzers -- das Backend schickt Schluessel und Platzhalter mit.
+      if (typeof hass.loadBackendTranslation === "function") {
+        Promise.resolve(hass.loadBackendTranslation("exceptions", "haigs"))
+          .then((lokal) => {
+            this._lokal_fehler = typeof lokal === "function" ? lokal : null;
+          })
+          .catch(() => {});
+      }
     }
   }
 
@@ -1262,6 +1271,16 @@ class HaigsPanel extends HTMLElement {
   _fehlertext(fehler) {
     const alt = TEXTE[sprache(this._hass)] || TEXTE.en;
     const code = fehler && fehler.code;
+    if (fehler && fehler.translation_key && fehler.translation_domain === "haigs") {
+      const lokal = this._lokal_fehler || (this._hass && this._hass.localize);
+      const text =
+        lokal &&
+        lokal(
+          "component.haigs.exceptions." + fehler.translation_key + ".message",
+          fehler.translation_placeholders || {}
+        );
+      if (text) return text;
+    }
     if (code && alt.fehler[code] !== undefined) return alt.fehler[code];
     // ha-haigs#5: Fehler mit eigenem Schluessel bringen ihre Meldung schon
     // in der Sprache des Systems mit (Abschnitt exceptions) -- so wie sie ist.

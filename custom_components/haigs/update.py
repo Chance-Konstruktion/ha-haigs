@@ -333,8 +333,9 @@ class HaigsUpdateEntity(UpdateEntity):
                     pfad=str(fehlschlag.pfad),
                     dateien=sorted(set(stand_alt.dateien) | set(fehlschlag.dateien)),
                 )
+            # Ohne eigenen Meldungstext: nur dann setzt Home Assistant die
+            # Meldung aus der Sprachdatei zusammen (exceptions.<schluessel>).
             raise HomeAssistantError(
-                str(fehlschlag),
                 translation_domain=DOMAIN,
                 translation_key=fehlschlag.schluessel,
                 translation_placeholders=fehlschlag.platzhalter,
@@ -418,7 +419,6 @@ class HaigsUpdateEntity(UpdateEntity):
         ):
             if fund is None or fund.fehler is not None or not fund.tag:
                 raise HomeAssistantError(
-                    "kein Stand zum Installieren -- der letzte Lauf schlug fehl",
                     translation_domain=DOMAIN,
                     translation_key="kein_stand",
                 )
@@ -439,7 +439,6 @@ class HaigsUpdateEntity(UpdateEntity):
             if tag == version or normalisiere(tag) == gesucht:
                 return tag, normalisiere(tag)
         raise HomeAssistantError(
-            f"Version {version!r} gibt es in {pfad} nicht",
             translation_domain=DOMAIN,
             translation_key="version_unbekannt",
             translation_placeholders={"version": version, "repository": pfad},

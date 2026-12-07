@@ -694,7 +694,17 @@ async def ws_installieren(
                 # Das Panel fragt dann «Übernehmen?» und nennt den Ordner --
                 # die Meldung ist hier der Weg selbst, die Frage stellt es.
                 text = (fehlschlag.translation_placeholders or {}).get("pfad", text)
-            connection.send_error(msg["id"], code, text)
+            # Schluessel und Platzhalter reisen mit: das Panel setzt die
+            # Meldung in der Sprache des Nutzers zusammen (das Backend
+            # kennt nur seine eigene).
+            connection.send_error(
+                msg["id"],
+                code,
+                text,
+                translation_key=fehlschlag.translation_key,
+                translation_domain=fehlschlag.translation_domain,
+                translation_placeholders=fehlschlag.translation_placeholders,
+            )
             return
         connection.send_result(
             msg["id"],
