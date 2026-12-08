@@ -229,6 +229,18 @@
     },
     "ziel_unbeweglich": {
       "message": "La cible ne peut pas être déplacée : {grund}"
+    },
+    "repository_nicht_gefunden": {
+      "message": "Le dépôt {repository} est introuvable dans HAIGS."
+    },
+    "repository_mehrdeutig": {
+      "message": "La référence au dépôt {repository} est ambiguë. Utilisez la clé stable provider@host:id."
+    },
+    "repository_ohne_update_entity": {
+      "message": "Aucune entité de mise à jour HAIGS n’est disponible pour le dépôt {repository}."
+    },
+    "deinstallation_fehlgeschlagen": {
+      "message": "Les fichiers installés n’ont pas pu être supprimés : {grund}"
     }
   },
   "selector": {
@@ -244,6 +256,47 @@
     "alle_aktualisieren_bereit": "{anzahl} mises à jour disponibles.",
     "alle_aktualisieren_fortschritt": "Mise à jour de {fertig} sur {gesamt} …",
     "alle_aktualisieren_fehler": "Échec de ces mises à jour",
-    "alle_aktualisieren_ergebnis": "{erfolgreich} mises à jour sur {gesamt} réussies ; {fehlgeschlagen} échec(s)."
+    "alle_aktualisieren_ergebnis": "{erfolgreich} mises à jour sur {gesamt} réussies ; {fehlgeschlagen} échec(s).",
+    "service_install": "Installer le dépôt",
+    "service_remove": "Retirer le dépôt",
+    "service_check_now": "Rechercher les mises à jour"
+  },
+  "services": {
+    "install": {
+      "name": "Installer le dépôt",
+      "description": "Installe un dépôt surveillé. Sans version précisée, la dernière version disponible est installée.",
+      "fields": {
+        "repository": {
+          "name": "Dépôt",
+          "description": "Clé HAIGS stable (provider@host:id), nom de dépôt unique ou identifiant d’entité update."
+        },
+        "version": {
+          "name": "Version",
+          "description": "Facultatif. Laisser vide pour installer la dernière version disponible."
+        },
+        "uebernehmen": {
+          "name": "Remplacer le dossier existant",
+          "description": "À activer uniquement si un dossier cible existant, non géré par HAIGS, peut être remplacé."
+        }
+      }
+    },
+    "remove": {
+      "name": "Retirer le dépôt",
+      "description": "Retire un dépôt de la surveillance HAIGS. Les fichiers installés sont conservés par défaut.",
+      "fields": {
+        "repository": {
+          "name": "Dépôt",
+          "description": "Clé HAIGS stable, nom de dépôt unique ou identifiant d’entité update."
+        },
+        "dateien_deinstallieren": {
+          "name": "Supprimer aussi les fichiers installés",
+          "description": "Désinstalle d’abord les fichiers gérés par HAIGS. En cas d’échec, le dépôt reste dans la liste."
+        }
+      }
+    },
+    "check_now": {
+      "name": "Rechercher les mises à jour",
+      "description": "Lance immédiatement une vérification des mises à jour sur toutes les instances HAIGS configurées et actualise les listes enregistrées."
+    }
   }
 }

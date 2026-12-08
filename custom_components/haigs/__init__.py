@@ -62,6 +62,7 @@ from .core.schmiede import schmiede
 from .eintraege import Eintraege
 from .frontend import richten as oberflaeche_richten
 from .lager import Lager
+from .services import async_register_services
 from .websocket_api import BEFEHLE
 
 _LOGGER = logging.getLogger(__name__)
@@ -80,6 +81,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     await oberflaeche_richten(hass)
     for befehl in BEFEHLE:
         ha_websocket_api.async_register_command(hass, befehl)
+    async_register_services(hass)
     _neustart_hinweise_aufraeumen(hass)
     return True
 

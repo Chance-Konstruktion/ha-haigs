@@ -229,6 +229,18 @@
     },
     "ziel_unbeweglich": {
       "message": "The target cannot be moved away: {grund}"
+    },
+    "repository_nicht_gefunden": {
+      "message": "Repository {repository} was not found in HAIGS."
+    },
+    "repository_mehrdeutig": {
+      "message": "Repository reference {repository} is ambiguous. Use the stable provider@host:id key."
+    },
+    "repository_ohne_update_entity": {
+      "message": "No HAIGS update entity is available for repository {repository}."
+    },
+    "deinstallation_fehlgeschlagen": {
+      "message": "The installed files could not be removed: {grund}"
     }
   },
   "selector": {
@@ -244,6 +256,47 @@
     "alle_aktualisieren_bereit": "{anzahl} updates available.",
     "alle_aktualisieren_fortschritt": "Updating {fertig} of {gesamt} …",
     "alle_aktualisieren_fehler": "These updates failed",
-    "alle_aktualisieren_ergebnis": "{erfolgreich} of {gesamt} updates succeeded; {fehlgeschlagen} failed."
+    "alle_aktualisieren_ergebnis": "{erfolgreich} of {gesamt} updates succeeded; {fehlgeschlagen} failed.",
+    "service_install": "Install repository",
+    "service_remove": "Remove repository",
+    "service_check_now": "Check for updates now"
+  },
+  "services": {
+    "install": {
+      "name": "Install repository",
+      "description": "Install a watched repository. If no version is supplied, the latest available version is installed.",
+      "fields": {
+        "repository": {
+          "name": "Repository",
+          "description": "Stable HAIGS key (provider@host:id), unique repository name, or update entity ID."
+        },
+        "version": {
+          "name": "Version",
+          "description": "Optional. Leave empty to install the latest available version."
+        },
+        "uebernehmen": {
+          "name": "Take over occupied folder",
+          "description": "Enable only when an existing target folder not managed by HAIGS may be replaced."
+        }
+      }
+    },
+    "remove": {
+      "name": "Remove repository",
+      "description": "Remove a repository from HAIGS monitoring. Installed files are kept by default.",
+      "fields": {
+        "repository": {
+          "name": "Repository",
+          "description": "Stable HAIGS key, unique repository name, or update entity ID."
+        },
+        "dateien_deinstallieren": {
+          "name": "Also remove installed files",
+          "description": "First uninstall the files managed by HAIGS. If uninstalling fails, the repository remains in the list."
+        }
+      }
+    },
+    "check_now": {
+      "name": "Check for updates now",
+      "description": "Immediately checks all configured HAIGS instances for updates and refreshes the stored lists."
+    }
   }
 }

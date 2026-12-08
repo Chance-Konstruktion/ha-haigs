@@ -187,28 +187,12 @@ async def ws_eintraege(
     connection.send_result(msg["id"], await _liste(hass))
 
 
-@websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "haigs/erneuern"})
-@websocket_api.async_response
-async def ws_erneuern(
-    hass: HomeAssistant,
-    connection: ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Der frische Lauf: Aktualisierer herumdrehen, Lager neu fuellen.
+async def erneuern(hass: HomeAssistant) -> dict[str, Any]:
+    """Der gemeinsame Sofortlauf fuer Panel, WebSocket und HA-Service.
 
-    Das Panel ruft das, sobald jemand den Laden betritt -- die Liste
-    soll nicht am Takt haengen (der Minuten oder Stunden spaeter
-    schlaegt). Der Lauf ist zweigeteilt: zuerst der M5-Lauf je
-    Instanz (Stammdaten ueber die ID, Kern-Lauf, Reparaturen), dann
-    der volle Lauf des Lagers (Zeilen ueber die ID, Scan der ganzen
-    Instanz, Speichern und Ereignis). Instanzen ohne Aktualisierer
-    (leere Liste, nie eine update-Entity) bekommen ihren ersten --
-    :func:`hole_aktualisierer` legt ihn idempotent an.
-
-    Ein scheiternder Teil reisst die Antwort nicht um: die Instanz
-    steht mit Grund in ``gescheitert``, die Liste kommt trotzdem (aus
-    dem letzten erfolgreichen Stand des Lagers).
+    Erst die Aktualisierer jeder Instanz frisch pruefen, danach das
+    jeweilige Lager nachziehen. Ein Fehler einer Instanz reisst die
+    anderen nicht um; er steht unter ihrem Host in ``gescheitert``.
     """
     gescheitert: dict[str, str] = {}
     eintraege_karte: dict[str, Any] = hass.data.get(DOMAIN, {})
@@ -244,7 +228,19 @@ async def ws_erneuern(
 
     antwort = await _liste(hass)
     antwort["gescheitert"] = gescheitert
-    connection.send_result(msg["id"], antwort)
+    return antwort
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "haigs/erneuern"})
+@websocket_api.async_response
+async def ws_erneuern(
+    hass: HomeAssistant,
+    connection: ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Der frische Lauf aus der Oberflaeche."""
+    connection.send_result(msg["id"], await erneuern(hass))
 
 
 @websocket_api.require_admin

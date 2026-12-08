@@ -229,6 +229,18 @@
     },
     "ziel_unbeweglich": {
       "message": "无法移走目标：{grund}"
+    },
+    "repository_nicht_gefunden": {
+      "message": "在 HAIGS 中找不到仓库 {repository}。"
+    },
+    "repository_mehrdeutig": {
+      "message": "仓库标识 {repository} 不唯一。请使用稳定标识 provider@host:id。"
+    },
+    "repository_ohne_update_entity": {
+      "message": "仓库 {repository} 没有可用的 HAIGS 更新实体。"
+    },
+    "deinstallation_fehlgeschlagen": {
+      "message": "无法删除已安装的文件：{grund}"
     }
   },
   "selector": {
@@ -244,6 +256,47 @@
     "alle_aktualisieren_bereit": "有 {anzahl} 项更新可用。",
     "alle_aktualisieren_fortschritt": "正在更新 {fertig}/{gesamt} 项 …",
     "alle_aktualisieren_fehler": "以下更新失败",
-    "alle_aktualisieren_ergebnis": "{gesamt} 项中已成功更新 {erfolgreich} 项，{fehlgeschlagen} 项失败。"
+    "alle_aktualisieren_ergebnis": "{gesamt} 项中已成功更新 {erfolgreich} 项，{fehlgeschlagen} 项失败。",
+    "service_install": "安装仓库",
+    "service_remove": "移除仓库",
+    "service_check_now": "立即检查更新"
+  },
+  "services": {
+    "install": {
+      "name": "安装仓库",
+      "description": "安装正在监视的仓库。未指定版本时，将安装最新可用版本。",
+      "fields": {
+        "repository": {
+          "name": "仓库",
+          "description": "HAIGS 稳定标识（provider@host:id）、唯一仓库名称或 update 实体 ID。"
+        },
+        "version": {
+          "name": "版本",
+          "description": "可选。留空则安装最新可用版本。"
+        },
+        "uebernehmen": {
+          "name": "接管已占用的目录",
+          "description": "仅在允许替换现有且非由 HAIGS 管理的目标目录时启用。"
+        }
+      }
+    },
+    "remove": {
+      "name": "移除仓库",
+      "description": "将仓库从 HAIGS 监视列表中移除。默认保留已安装的文件。",
+      "fields": {
+        "repository": {
+          "name": "仓库",
+          "description": "HAIGS 稳定标识、唯一仓库名称或 update 实体 ID。"
+        },
+        "dateien_deinstallieren": {
+          "name": "同时卸载已安装文件",
+          "description": "先卸载由 HAIGS 管理的文件。若卸载失败，仓库仍保留在列表中。"
+        }
+      }
+    },
+    "check_now": {
+      "name": "立即检查更新",
+      "description": "立即检查所有已配置的 HAIGS 实例是否有更新，并刷新已保存的列表。"
+    }
   }
 }

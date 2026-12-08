@@ -229,6 +229,18 @@
     },
     "ziel_unbeweglich": {
       "message": "Не удалось переместить целевой каталог: {grund}"
+    },
+    "repository_nicht_gefunden": {
+      "message": "Репозиторий {repository} не найден в HAIGS."
+    },
+    "repository_mehrdeutig": {
+      "message": "Ссылка на репозиторий {repository} неоднозначна. Используйте стабильный ключ provider@host:id."
+    },
+    "repository_ohne_update_entity": {
+      "message": "Для репозитория {repository} нет доступной сущности обновления HAIGS."
+    },
+    "deinstallation_fehlgeschlagen": {
+      "message": "Не удалось удалить установленные файлы: {grund}"
     }
   },
   "selector": {
@@ -244,6 +256,47 @@
     "alle_aktualisieren_bereit": "Доступно обновлений: {anzahl}.",
     "alle_aktualisieren_fortschritt": "Обновлено {fertig} из {gesamt} …",
     "alle_aktualisieren_fehler": "Не удалось выполнить эти обновления",
-    "alle_aktualisieren_ergebnis": "Успешно обновлено: {erfolgreich} из {gesamt}; ошибок: {fehlgeschlagen}."
+    "alle_aktualisieren_ergebnis": "Успешно обновлено: {erfolgreich} из {gesamt}; ошибок: {fehlgeschlagen}.",
+    "service_install": "Установить репозиторий",
+    "service_remove": "Удалить репозиторий",
+    "service_check_now": "Проверить обновления сейчас"
+  },
+  "services": {
+    "install": {
+      "name": "Установить репозиторий",
+      "description": "Устанавливает отслеживаемый репозиторий. Если версия не указана, устанавливается последняя доступная версия.",
+      "fields": {
+        "repository": {
+          "name": "Репозиторий",
+          "description": "Стабильный ключ HAIGS (provider@host:id), уникальное имя репозитория или ID сущности update."
+        },
+        "version": {
+          "name": "Версия",
+          "description": "Необязательно. Оставьте поле пустым, чтобы установить последнюю доступную версию."
+        },
+        "uebernehmen": {
+          "name": "Заменить занятый каталог",
+          "description": "Включайте только если существующий целевой каталог, которым не управляет HAIGS, разрешено заменить."
+        }
+      }
+    },
+    "remove": {
+      "name": "Удалить репозиторий",
+      "description": "Удаляет репозиторий из списка HAIGS. Установленные файлы по умолчанию сохраняются.",
+      "fields": {
+        "repository": {
+          "name": "Репозиторий",
+          "description": "Стабильный ключ HAIGS, уникальное имя репозитория или ID сущности update."
+        },
+        "dateien_deinstallieren": {
+          "name": "Также удалить установленные файлы",
+          "description": "Сначала удаляет файлы, которыми управляет HAIGS. При ошибке удаления репозиторий остаётся в списке."
+        }
+      }
+    },
+    "check_now": {
+      "name": "Проверить обновления сейчас",
+      "description": "Немедленно проверяет обновления во всех настроенных экземплярах HAIGS и обновляет сохранённые списки."
+    }
   }
 }
