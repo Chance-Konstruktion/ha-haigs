@@ -1,6 +1,6 @@
 # HAIGS
 
-**H**ome**A**ssistant-**I**mport-**G**it-**S**torage
+**H**ome **A**ssistant **I**ndependent **G**it **S**ource
 
 <p align="center">
   <img src="logo.png" alt="HAIGS-Logo" width="192">
