@@ -12,7 +12,14 @@ automatische Quell-Archiv statt der geprueften, deterministisch gebauten
 Lieferform. Darum zwei Aufrufe:
 
 * ``POST`` des Release-Eintrags,
-* ``POST`` des ZIP an die Upload-Adresse, die die Antwort selbst nennt.
+* ``POST`` der Anhaenge an die Upload-Adresse, die die Antwort selbst nennt.
+
+Es haengen zwei Anhaenge daran: ``haigs-vX.Y.Z.zip`` fuer die
+Hand-Installation (mit ``custom_components/haigs/``) und ``haigs.zip``
+fuer HACS. HACS laedt mit ``zip_release`` (hacs.json) eine Datei mit
+festem Namen und entpackt sie direkt in ``custom_components/haigs/`` --
+darin liegen die Dateien also ohne Vorsilbe. Nur so zaehlt GitHub die
+HACS-Installationen als Downloads.
 
 Reine Standardbibliothek, auf dem Bild, das ohnehin laeuft.
 
@@ -25,11 +32,13 @@ Anhang wird dann nachgereicht, falls er fehlt.
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import sys
 import urllib.error
 import urllib.request
+import zipfile
 from pathlib import Path
 
 from auslieferung.umleitungen import oeffner
@@ -39,6 +48,81 @@ from auslieferung.umleitungen import oeffner
 UMLEITUNGS_OEFFNER = oeffner()
 
 BESITZER = os.environ.get("GITHUB_OWNER", "Chance-Konstruktion").strip()
+
+#: Der feste Name, den hacs.json unter ``filename`` nennt.
+HACS_ZIP = "haigs.zip"
+#: Die Vorsilbe im Hand-ZIP, die im HACS-ZIP wegfaellt.
+HACS_VORSILBE = "custom_components/haigs/"
+
+
+def hacs_zip(hand_zip: bytes) -> bytes:
+    """Baut aus dem Hand-ZIP den HACS-ZIP: dieselben Bytes, ohne Vorsilbe.
+
+    Reihenfolge, Zeitstempel und Rechte bleiben, wie release_bauen sie
+    deterministisch gesetzt hat. Liegt etwas ausserhalb der Vorsilbe,
+    ist der Hand-ZIP nicht, was er sein soll -- dann wird nichts gebaut.
+    """
+    ziel = io.BytesIO()
+    with (
+        zipfile.ZipFile(io.BytesIO(hand_zip)) as quelle,
+        zipfile.ZipFile(ziel, "w", zipfile.ZIP_DEFLATED) as hacs,
+    ):
+        for info in quelle.infolist():
+            if not info.filename.startswith(HACS_VORSILBE):
+                raise ValueError(f"{info.filename} liegt nicht unter {HACS_VORSILBE}")
+            neu = zipfile.ZipInfo(
+                filename=info.filename[len(HACS_VORSILBE) :], date_time=info.date_time
+            )
+            neu.compress_type = zipfile.ZIP_DEFLATED
+            neu.create_system = info.create_system
+            neu.external_attr = info.external_attr
+            hacs.writestr(neu, quelle.read(info))
+    return ziel.getvalue()
+
+
+#: Hand geschriebene Notizen je Version, fuer die Nutzer auf GitHub (englisch).
+NOTIZ_ORDNER = Path("auslieferung") / "release-notizen"
+
+
+def _changelog_abschnitt(changelog: str, version: str) -> str:
+    """Der Abschnitt ``## <version> ...`` aus CHANGELOG.md, ohne Ueberschrift."""
+    drin, abschnitt = False, []
+    for zeile in changelog.splitlines():
+        if zeile.startswith("## "):
+            if drin:
+                break
+            kopf = zeile[3:].strip()
+            drin = kopf == version or kopf.startswith(version + " ")
+            continue
+        if drin:
+            abschnitt.append(zeile)
+    return "\n".join(abschnitt).strip()
+
+
+def release_text(tag: str, wurzel: Path) -> str:
+    """Der Text des GitHub-Release: was sich fuer die Nutzer aendert.
+
+    Zuerst ``auslieferung/release-notizen/<tag>.md`` (von Hand, englisch),
+    sonst der Abschnitt der Version aus ``CHANGELOG.md``. Gibt es beides
+    nicht, entsteht KEIN Release mit Platzhaltertext: lieber rot als ein
+    Eintrag, in dem nichts Brauchbares steht (Chris, 07.12.2026).
+    """
+    notiz = wurzel / NOTIZ_ORDNER / f"{tag}.md"
+    if notiz.is_file():
+        text = notiz.read_text(encoding="utf-8").strip()
+        if text:
+            return text
+    changelog = wurzel / "CHANGELOG.md"
+    if changelog.is_file():
+        abschnitt = _changelog_abschnitt(
+            changelog.read_text(encoding="utf-8"), tag.removeprefix("v")
+        )
+        if abschnitt:
+            return abschnitt
+    raise ValueError(
+        f"keine Release-Notizen fuer {tag}: weder {NOTIZ_ORDNER}/{tag}.md "
+        "noch ein Abschnitt in CHANGELOG.md"
+    )
 
 
 class GithubFehler(Exception):
@@ -113,18 +197,11 @@ def main(ruf=_ruf) -> int:
         return 1
     archiv = archive[0]
 
-    text = "\n".join(
-        [
-            f"Automatisch aus dem Tag `{tag}` erzeugt.",
-            "",
-            f"Zum Installieren `{archiv.name}` herunterladen und in das",
-            "Home-Assistant-Konfigurationsverzeichnis entpacken --",
-            "siehe [README.md](../../blob/main/README.md).",
-            "",
-            f"Entwickelt wird im GitLab: {os.environ.get('CI_PROJECT_URL', '')}",
-            "Dieses Repository ist die Installationsquelle fuer HACS.",
-        ]
-    )
+    try:
+        text = release_text(tag, Path("."))
+    except ValueError as fehler:
+        print(f"FEHLER: {fehler}", file=sys.stderr)
+        return 1
 
     eintrag = _vorhandener_release(repo, tag, token, ruf)
     if eintrag:
@@ -151,20 +228,32 @@ def main(ruf=_ruf) -> int:
             return 1
         print(f"GitHub-Release angelegt: {eintrag.get('html_url')}")
 
-    if any(a.get("name") == archiv.name for a in eintrag.get("assets", [])):
-        print(f"{archiv.name} haengt schon daran -- nichts nachzureichen.")
-        return 0
-
-    # Die Upload-Adresse steht in der Antwort und endet auf "{?name,label}".
-    hochladen = eintrag["upload_url"].split("{", 1)[0] + f"?name={archiv.name}"
+    hand = archiv.read_bytes()
     try:
-        angehaengt = ruf(
-            hochladen, token, archiv.read_bytes(), art="application/zip", methode="POST"
-        )
-    except GithubFehler as fehler:
-        print(f"Anhang schlug fehl -- {fehler}", file=sys.stderr)
+        anhaenge = [(archiv.name, hand), (HACS_ZIP, hacs_zip(hand))]
+    except (ValueError, zipfile.BadZipFile) as fehler:
+        print(f"FEHLER: HACS-ZIP nicht baubar -- {fehler}", file=sys.stderr)
         return 1
-    print(f"Anhang liegt: {angehaengt.get('browser_download_url')}")
+
+    vorhanden = {a.get("name") for a in eintrag.get("assets", [])}
+    # Die Upload-Adresse steht in der Antwort und endet auf "{?name,label}".
+    basis = eintrag["upload_url"].split("{", 1)[0]
+    for name, inhalt in anhaenge:
+        if name in vorhanden:
+            print(f"{name} haengt schon daran -- nichts nachzureichen.")
+            continue
+        try:
+            angehaengt = ruf(
+                f"{basis}?name={name}",
+                token,
+                inhalt,
+                art="application/zip",
+                methode="POST",
+            )
+        except GithubFehler as fehler:
+            print(f"Anhang {name} schlug fehl -- {fehler}", file=sys.stderr)
+            return 1
+        print(f"Anhang liegt: {angehaengt.get('browser_download_url')}")
     return 0
 
 

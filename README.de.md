@@ -6,7 +6,7 @@
   <img src="logo.png" alt="HAIGS-Logo" width="192">
 </p>
 
-> [🇬🇧 English](README.md) · 🇩🇪 Deutsch · [🇨🇳 简体中文](README.zh-Hans.md)
+> [🇬🇧 English](README.md) · 🇩🇪 Deutsch · [🇨🇳 简体中文](README.zh-Hans.md) · [🇷🇺 Русский](README.ru.md) · [🇪🇸 Español](README.es.md)
 
 Ein Store für Home-Assistant-Custom-Components, die auf **GitLab**, **Gitea**
 oder **Forgejo** ([Codeberg](https://codeberg.org)) liegen statt auf GitHub —
