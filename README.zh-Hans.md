@@ -6,7 +6,7 @@
   <img src="logo.png" alt="HAIGS 徽标" width="192">
 </p>
 
-> [🇬🇧 English](README.md) · [🇩🇪 Deutsch](README.de.md) · 🇨🇳 简体中文
+> [🇬🇧 English](README.md) · [🇩🇪 Deutsch](README.de.md) · 🇨🇳 简体中文 · [🇷🇺 Русский](README.ru.md) · [🇪🇸 Español](README.es.md)
 
 一个为 Home Assistant 自定义组件准备的商店——这些组件存放在 **GitLab**、
 **Gitea** 或 **Forgejo**（[Codeberg](https://codeberg.org)）上，而不是
