@@ -251,6 +251,16 @@
       }
     }
   },
+  "panel": {
+    "alle_aktualisieren": "Actualizar todo",
+    "alle_aktualisieren_bereit": "Hay {anzahl} actualizaciones disponibles.",
+    "alle_aktualisieren_fortschritt": "Actualizando {fertig} de {gesamt} …",
+    "alle_aktualisieren_fehler": "Estas actualizaciones han fallado",
+    "alle_aktualisieren_ergebnis": "{erfolgreich} de {gesamt} actualizaciones completadas; {fehlgeschlagen} han fallado.",
+    "service_install": "Instalar repositorio",
+    "service_remove": "Eliminar repositorio",
+    "service_check_now": "Buscar actualizaciones ahora"
+  },
   "services": {
     "install": {
       "name": "Instalar repositorio",
@@ -288,10 +298,5 @@
       "name": "Buscar actualizaciones ahora",
       "description": "Inicia inmediatamente una comprobación de actualizaciones en todas las instancias HAIGS configuradas y actualiza las listas guardadas."
     }
-  },
-  "panel": {
-    "service_install": "Instalar repositorio",
-    "service_remove": "Eliminar repositorio",
-    "service_check_now": "Buscar actualizaciones ahora"
   }
 }

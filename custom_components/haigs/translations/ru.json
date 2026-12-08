@@ -251,6 +251,16 @@
       }
     }
   },
+  "panel": {
+    "alle_aktualisieren": "Обновить всё",
+    "alle_aktualisieren_bereit": "Доступно обновлений: {anzahl}.",
+    "alle_aktualisieren_fortschritt": "Обновлено {fertig} из {gesamt} …",
+    "alle_aktualisieren_fehler": "Не удалось выполнить эти обновления",
+    "alle_aktualisieren_ergebnis": "Успешно обновлено: {erfolgreich} из {gesamt}; ошибок: {fehlgeschlagen}.",
+    "service_install": "Установить репозиторий",
+    "service_remove": "Удалить репозиторий",
+    "service_check_now": "Проверить обновления сейчас"
+  },
   "services": {
     "install": {
       "name": "Установить репозиторий",
@@ -288,10 +298,5 @@
       "name": "Проверить обновления сейчас",
       "description": "Немедленно проверяет обновления во всех настроенных экземплярах HAIGS и обновляет сохранённые списки."
     }
-  },
-  "panel": {
-    "service_install": "Установить репозиторий",
-    "service_remove": "Удалить репозиторий",
-    "service_check_now": "Проверить обновления сейчас"
   }
 }

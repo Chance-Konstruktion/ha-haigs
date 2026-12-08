@@ -121,6 +121,11 @@ const TEXTE = {
     service_install: "Repository installieren",
     service_remove: "Repository entfernen",
     service_check_now: "Jetzt nach Updates suchen",
+    alle_aktualisieren: "Alle aktualisieren",
+    alle_aktualisieren_bereit: (anzahl) => `${anzahl} Aktualisierungen verfügbar.`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `Aktualisiere ${fertig} von ${gesamt} …`,
+    alle_aktualisieren_fehler: "Diese Aktualisierungen sind fehlgeschlagen",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `${erfolgreich} von ${gesamt} Aktualisierungen erfolgreich; ${fehlgeschlagen} fehlgeschlagen.`,
   },
   en: {
     titel: "HAIGS",
@@ -220,6 +225,11 @@ const TEXTE = {
     service_install: "Install repository",
     service_remove: "Remove repository",
     service_check_now: "Check for updates now",
+    alle_aktualisieren: "Update all",
+    alle_aktualisieren_bereit: (anzahl) => `${anzahl} updates available.`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `Updating ${fertig} of ${gesamt} …`,
+    alle_aktualisieren_fehler: "These updates failed",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `${erfolgreich} of ${gesamt} updates succeeded; ${fehlgeschlagen} failed.`,
   },
   fr: {
     titel: "HAIGS",
@@ -319,6 +329,11 @@ const TEXTE = {
     service_install: "Installer le dépôt",
     service_remove: "Retirer le dépôt",
     service_check_now: "Rechercher les mises à jour",
+    alle_aktualisieren: "Tout mettre à jour",
+    alle_aktualisieren_bereit: (anzahl) => `${anzahl} mises à jour disponibles.`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `Mise à jour de ${fertig} sur ${gesamt} …`,
+    alle_aktualisieren_fehler: "Échec de ces mises à jour",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `${erfolgreich} mises à jour sur ${gesamt} réussies ; ${fehlgeschlagen} échec(s).`,
   },
   "zh-Hans": {
     titel: "HAIGS",
@@ -418,6 +433,11 @@ const TEXTE = {
     service_install: "安装仓库",
     service_remove: "移除仓库",
     service_check_now: "立即检查更新",
+    alle_aktualisieren: "全部更新",
+    alle_aktualisieren_bereit: (anzahl) => `有 ${anzahl} 项更新可用。`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `正在更新 ${fertig}/${gesamt} 项 …`,
+    alle_aktualisieren_fehler: "以下更新失败",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `${gesamt} 项中已成功更新 ${erfolgreich} 项，${fehlgeschlagen} 项失败。`,
   },
   ru: {
     titel: "HAIGS",
@@ -512,6 +532,11 @@ const TEXTE = {
     service_install: "Установить репозиторий",
     service_remove: "Удалить репозиторий",
     service_check_now: "Проверить обновления сейчас",
+    alle_aktualisieren: "Обновить всё",
+    alle_aktualisieren_bereit: (anzahl) => `Доступно обновлений: ${anzahl}.`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `Обновлено ${fertig} из ${gesamt} …`,
+    alle_aktualisieren_fehler: "Не удалось выполнить эти обновления",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `Успешно обновлено: ${erfolgreich} из ${gesamt}; ошибок: ${fehlgeschlagen}.`,
   },
   es: {
     titel: "HAIGS",
@@ -606,6 +631,11 @@ const TEXTE = {
     service_install: "Instalar repositorio",
     service_remove: "Eliminar repositorio",
     service_check_now: "Buscar actualizaciones ahora",
+    alle_aktualisieren: "Actualizar todo",
+    alle_aktualisieren_bereit: (anzahl) => `Hay ${anzahl} actualizaciones disponibles.`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `Actualizando ${fertig} de ${gesamt} …`,
+    alle_aktualisieren_fehler: "Estas actualizaciones han fallado",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `${erfolgreich} de ${gesamt} actualizaciones completadas; ${fehlgeschlagen} han fallado.`,
   },
 };
 
@@ -1120,6 +1150,11 @@ const LADEN_TEXTE = {
     service_install: "Repository installieren",
     service_remove: "Repository entfernen",
     service_check_now: "Jetzt nach Updates suchen",
+    alle_aktualisieren: "Alle aktualisieren",
+    alle_aktualisieren_bereit: (anzahl) => `${anzahl} Aktualisierungen verfügbar.`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `Aktualisiere ${fertig} von ${gesamt} …`,
+    alle_aktualisieren_fehler: "Diese Aktualisierungen sind fehlgeschlagen",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `${erfolgreich} von ${gesamt} Aktualisierungen erfolgreich; ${fehlgeschlagen} fehlgeschlagen.`,
   },
   en: {
     titel: "HAIGS",
@@ -1215,6 +1250,11 @@ const LADEN_TEXTE = {
     service_install: "Install repository",
     service_remove: "Remove repository",
     service_check_now: "Check for updates now",
+    alle_aktualisieren: "Update all",
+    alle_aktualisieren_bereit: (anzahl) => `${anzahl} updates available.`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `Updating ${fertig} of ${gesamt} …`,
+    alle_aktualisieren_fehler: "These updates failed",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `${erfolgreich} of ${gesamt} updates succeeded; ${fehlgeschlagen} failed.`,
   },
   fr: {
     titel: "HAIGS",
@@ -1310,6 +1350,11 @@ const LADEN_TEXTE = {
     service_install: "Installer le dépôt",
     service_remove: "Retirer le dépôt",
     service_check_now: "Rechercher les mises à jour",
+    alle_aktualisieren: "Tout mettre à jour",
+    alle_aktualisieren_bereit: (anzahl) => `${anzahl} mises à jour disponibles.`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `Mise à jour de ${fertig} sur ${gesamt} …`,
+    alle_aktualisieren_fehler: "Échec de ces mises à jour",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `${erfolgreich} mises à jour sur ${gesamt} réussies ; ${fehlgeschlagen} échec(s).`,
   },
   "zh-Hans": {
     titel: "HAIGS",
@@ -1405,6 +1450,11 @@ const LADEN_TEXTE = {
     service_install: "安装仓库",
     service_remove: "移除仓库",
     service_check_now: "立即检查更新",
+    alle_aktualisieren: "全部更新",
+    alle_aktualisieren_bereit: (anzahl) => `有 ${anzahl} 项更新可用。`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `正在更新 ${fertig}/${gesamt} 项 …`,
+    alle_aktualisieren_fehler: "以下更新失败",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `${gesamt} 项中已成功更新 ${erfolgreich} 项，${fehlgeschlagen} 项失败。`,
   },
   ru: {
     titel: "HAIGS",
@@ -1500,6 +1550,11 @@ const LADEN_TEXTE = {
     service_install: "Установить репозиторий",
     service_remove: "Удалить репозиторий",
     service_check_now: "Проверить обновления сейчас",
+    alle_aktualisieren: "Обновить всё",
+    alle_aktualisieren_bereit: (anzahl) => `Доступно обновлений: ${anzahl}.`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `Обновлено ${fertig} из ${gesamt} …`,
+    alle_aktualisieren_fehler: "Не удалось выполнить эти обновления",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `Успешно обновлено: ${erfolgreich} из ${gesamt}; ошибок: ${fehlgeschlagen}.`,
   },
   es: {
     titel: "HAIGS",
@@ -1595,6 +1650,11 @@ const LADEN_TEXTE = {
     service_install: "Instalar repositorio",
     service_remove: "Eliminar repositorio",
     service_check_now: "Buscar actualizaciones ahora",
+    alle_aktualisieren: "Actualizar todo",
+    alle_aktualisieren_bereit: (anzahl) => `Hay ${anzahl} actualizaciones disponibles.`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `Actualizando ${fertig} de ${gesamt} …`,
+    alle_aktualisieren_fehler: "Estas actualizaciones han fallado",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `${erfolgreich} de ${gesamt} actualizaciones completadas; ${fehlgeschlagen} han fallado.`,
   },
 };
 
@@ -1889,6 +1949,60 @@ class HaigsPanel extends HTMLElement {
     }
     this._erneuert_am = Date.now();
     this._beschaeftigt = false;
+  }
+
+
+  async _alle_aktualisieren() {
+    if (this._beschaeftigt || (this._alle_aktualisieren_status && this._alle_aktualisieren_status.laeuft)) return;
+    const t = this._t;
+    const eintraege = this._eintraege.filter(
+      (e) => this._status(e) === "aktualisierbar" && e.storage_key
+    );
+    if (!eintraege.length) return;
+
+    const status = {
+      laeuft: true,
+      gesamt: eintraege.length,
+      fertig: 0,
+      erfolgreich: 0,
+      fehler: [],
+      neustart: false,
+    };
+    this._alle_aktualisieren_status = status;
+    this._beschaeftigt = true;
+    this._zeichne_alle_aktualisieren();
+
+    // Alle Auftraege gehen sofort an denselben Befehl wie Einzelupdates.
+    // Die zentrale Schranke aus #44 regelt die Reihenfolge/Parallelitaet;
+    // das Panel baut ausdruecklich keine eigene Warteschlange.
+    const auftraege = eintraege.map(async (eintrag) => {
+      try {
+        await this._hass.callWS({
+          type: "haigs/installieren",
+          storage_key: eintrag.storage_key,
+        });
+        status.erfolgreich += 1;
+        if (eintrag.kategorie === "integration") status.neustart = true;
+      } catch (fehler) {
+        status.fehler.push({
+          name: (eintrag.name || eintrag.full_name || eintrag.storage_key).split("/").pop(),
+          text: this._fehlertext(fehler),
+        });
+      } finally {
+        status.fertig += 1;
+        this._zeichne_alle_aktualisieren();
+      }
+    });
+    await Promise.all(auftraege);
+
+    status.laeuft = false;
+    this._beschaeftigt = false;
+    this._erneuert_am = 0;
+    await this._erneuern();
+    this._zeichne_alle_aktualisieren();
+    this._melde(t.alle_aktualisieren_ergebnis(
+      status.erfolgreich, status.gesamt, status.fehler.length
+    ));
   }
 
   _fehlertext(fehler) {
@@ -2225,7 +2339,8 @@ class HaigsPanel extends HTMLElement {
     tabelle.append(this._filterflaeche);
 
     this._tabelle = tabelle;
-    this._listenseite = knoten("div", { class: "hl-seite" }, tabelle);
+    this._bulk_platz = knoten("div", { class: "hl-bulk-platz", hidden: true });
+    this._listenseite = knoten("div", { class: "hl-seite hl-liste" }, this._bulk_platz, tabelle);
     this._detailseite = knoten("div", { class: "hl-seite hl-detail", hidden: true });
     this._dialogplatz = knoten("div", {});
     wurzel.append(this._listenseite, this._detailseite, this._dialogplatz);
@@ -2244,6 +2359,7 @@ class HaigsPanel extends HTMLElement {
       this._tabelle.noDataText = this._t.keine_instanz;
     }
     this._zeichne_filter();
+    this._zeichne_alle_aktualisieren();
     if (this._warte_auf_id && this._zeilen_karte.has(this._warte_auf_id)) {
       const id = this._warte_auf_id;
       this._warte_auf_id = null;
@@ -2256,6 +2372,82 @@ class HaigsPanel extends HTMLElement {
         this._zeichne_detail();
       }
     }
+  }
+
+
+  _zeichne_alle_aktualisieren() {
+    if (!this._bulk_platz) return;
+    const t = this._t;
+    const eintraege = this._eintraege.filter(
+      (e) => this._status(e) === "aktualisierbar" && e.storage_key
+    );
+    const status = this._alle_aktualisieren_status;
+    const laeuft = !!(status && status.laeuft);
+    const sichtbar = eintraege.length > 0 || laeuft ||
+      (status && (status.fehler.length > 0 || status.neustart));
+    if (!sichtbar) {
+      this._bulk_platz.hidden = true;
+      this._bulk_platz.replaceChildren();
+      return;
+    }
+
+    const titel = eintraege.length ? t.gruppen.aktualisierbar :
+      status && status.neustart ? t.neustart_noetig : t.alle_aktualisieren_fehler;
+    const meta = laeuft
+      ? t.alle_aktualisieren_fortschritt(status.fertig, status.gesamt)
+      : eintraege.length ? t.alle_aktualisieren_bereit(eintraege.length) : "";
+    const kopf = knoten(
+      "div",
+      { class: "hl-bulk-kopf" },
+      knoten(
+        "div",
+        { class: "hl-bulk-beschriftung" },
+        knoten("div", { class: "hl-bulk-titel" }, titel),
+        meta ? knoten("div", { class: "hl-bulk-meta" }, meta) : ""
+      )
+    );
+    if (eintraege.length) {
+      kopf.append(knoten(
+        "button",
+        {
+          class: "hl-bulk-knopf",
+          disabled: laeuft || this._beschaeftigt,
+          onclick: () => this._alle_aktualisieren(),
+        },
+        laeuft ? t.alle_aktualisieren_fortschritt(status.fertig, status.gesamt) : t.alle_aktualisieren
+      ));
+    }
+
+    const karte = knoten("ha-card", { class: "hl-bulk-karte" }, kopf);
+    if (status && status.fehler.length) {
+      const liste = knoten("ul", { class: "hl-bulk-fehler" });
+      for (const fehler of status.fehler) {
+        liste.append(knoten("li", {}, fehler.name + ": " + fehler.text));
+      }
+      karte.append(knoten(
+        "ha-alert",
+        { "alert-type": "error", title: t.alle_aktualisieren_fehler },
+        liste
+      ));
+    }
+    if (status && status.neustart) {
+      const hinweis = knoten(
+        "ha-alert",
+        { "alert-type": "warning", title: t.neustart_noetig },
+        t.neustart_text
+      );
+      hinweis.append(knoten(
+        "ha-button",
+        {
+          slot: "action",
+          onclick: () => this._hass.callService("homeassistant", "restart"),
+        },
+        t.neustart_knopf
+      ));
+      karte.append(hinweis);
+    }
+    this._bulk_platz.hidden = false;
+    this._bulk_platz.replaceChildren(karte);
   }
 
   _zeichne_filter() {
@@ -2911,6 +3103,22 @@ const LADEN_STIL = `
   }
   .hl-seite { height: 100%; }
   .hl-seite[hidden] { display: none; }
+  .hl-liste { display: flex; flex-direction: column; min-height: 0; }
+  .hl-liste > hass-tabs-subpage-data-table { flex: 1 1 auto; height: auto; min-height: 0; }
+  .hl-bulk-platz { flex: 0 0 auto; padding: 8px 16px 0; box-sizing: border-box; }
+  .hl-bulk-karte { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; }
+  .hl-bulk-kopf { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .hl-bulk-beschriftung { min-width: 0; }
+  .hl-bulk-titel { font-weight: 600; }
+  .hl-bulk-meta { color: var(--secondary-text-color); font-size: 12px; }
+  .hl-bulk-knopf {
+    flex: 0 0 auto; min-height: 40px; padding: 0 18px;
+    border: 0; border-radius: 20px; cursor: pointer;
+    background: var(--hl-akzent); color: var(--hl-akzent-text);
+    font: inherit; font-weight: 500;
+  }
+  .hl-bulk-knopf:disabled { cursor: default; opacity: .55; }
+  .hl-bulk-fehler { margin: 4px 0 0; padding-left: 20px; }
   hass-tabs-subpage-data-table { height: 100%; }
   .hl-warte, .hl-warte-klein {
     display: flex; align-items: center; justify-content: center;

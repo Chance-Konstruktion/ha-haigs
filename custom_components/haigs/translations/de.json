@@ -251,6 +251,16 @@
       }
     }
   },
+  "panel": {
+    "alle_aktualisieren": "Alle aktualisieren",
+    "alle_aktualisieren_bereit": "{anzahl} Aktualisierungen verfügbar.",
+    "alle_aktualisieren_fortschritt": "Aktualisiere {fertig} von {gesamt} …",
+    "alle_aktualisieren_fehler": "Diese Aktualisierungen sind fehlgeschlagen",
+    "alle_aktualisieren_ergebnis": "{erfolgreich} von {gesamt} Aktualisierungen erfolgreich; {fehlgeschlagen} fehlgeschlagen.",
+    "service_install": "Repository installieren",
+    "service_remove": "Repository entfernen",
+    "service_check_now": "Jetzt nach Updates suchen"
+  },
   "services": {
     "install": {
       "name": "Repository installieren",
@@ -288,10 +298,5 @@
       "name": "Jetzt nach Updates suchen",
       "description": "Startet sofort eine Update-Prüfung für alle eingerichteten HAIGS-Instanzen und aktualisiert die gespeicherten Listen."
     }
-  },
-  "panel": {
-    "service_install": "Repository installieren",
-    "service_remove": "Repository entfernen",
-    "service_check_now": "Jetzt nach Updates suchen"
   }
 }

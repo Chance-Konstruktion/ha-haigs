@@ -251,6 +251,16 @@
       }
     }
   },
+  "panel": {
+    "alle_aktualisieren": "Alle aktualisieren",
+    "alle_aktualisieren_bereit": "{anzahl} Aktualisierungen verfügbar.",
+    "alle_aktualisieren_fortschritt": "Aktualisiere {fertig} von {gesamt} …",
+    "alle_aktualisieren_fehler": "Diese Aktualisierungen sind fehlgeschlagen",
+    "alle_aktualisieren_ergebnis": "{erfolgreich} von {gesamt} Aktualisierungen erfolgreich; {fehlgeschlagen} fehlgeschlagen.",
+    "service_install": "Install repository",
+    "service_remove": "Remove repository",
+    "service_check_now": "Check for updates now"
+  },
   "services": {
     "install": {
       "name": "Install repository",
@@ -288,10 +298,5 @@
       "name": "Check for updates now",
       "description": "Immediately checks all configured HAIGS instances for updates and refreshes the stored lists."
     }
-  },
-  "panel": {
-    "service_install": "Install repository",
-    "service_remove": "Remove repository",
-    "service_check_now": "Check for updates now"
   }
 }

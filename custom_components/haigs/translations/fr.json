@@ -251,6 +251,16 @@
       }
     }
   },
+  "panel": {
+    "alle_aktualisieren": "Tout mettre à jour",
+    "alle_aktualisieren_bereit": "{anzahl} mises à jour disponibles.",
+    "alle_aktualisieren_fortschritt": "Mise à jour de {fertig} sur {gesamt} …",
+    "alle_aktualisieren_fehler": "Échec de ces mises à jour",
+    "alle_aktualisieren_ergebnis": "{erfolgreich} mises à jour sur {gesamt} réussies ; {fehlgeschlagen} échec(s).",
+    "service_install": "Installer le dépôt",
+    "service_remove": "Retirer le dépôt",
+    "service_check_now": "Rechercher les mises à jour"
+  },
   "services": {
     "install": {
       "name": "Installer le dépôt",
@@ -288,10 +298,5 @@
       "name": "Rechercher les mises à jour",
       "description": "Lance immédiatement une vérification des mises à jour sur toutes les instances HAIGS configurées et actualise les listes enregistrées."
     }
-  },
-  "panel": {
-    "service_install": "Installer le dépôt",
-    "service_remove": "Retirer le dépôt",
-    "service_check_now": "Rechercher les mises à jour"
   }
 }

@@ -251,6 +251,16 @@
       }
     }
   },
+  "panel": {
+    "alle_aktualisieren": "全部更新",
+    "alle_aktualisieren_bereit": "有 {anzahl} 项更新可用。",
+    "alle_aktualisieren_fortschritt": "正在更新 {fertig}/{gesamt} 项 …",
+    "alle_aktualisieren_fehler": "以下更新失败",
+    "alle_aktualisieren_ergebnis": "{gesamt} 项中已成功更新 {erfolgreich} 项，{fehlgeschlagen} 项失败。",
+    "service_install": "安装仓库",
+    "service_remove": "移除仓库",
+    "service_check_now": "立即检查更新"
+  },
   "services": {
     "install": {
       "name": "安装仓库",
@@ -288,10 +298,5 @@
       "name": "立即检查更新",
       "description": "立即检查所有已配置的 HAIGS 实例是否有更新，并刷新已保存的列表。"
     }
-  },
-  "panel": {
-    "service_install": "安装仓库",
-    "service_remove": "移除仓库",
-    "service_check_now": "立即检查更新"
   }
 }
