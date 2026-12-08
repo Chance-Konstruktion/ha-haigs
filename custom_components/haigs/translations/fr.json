@@ -238,5 +238,12 @@
         "parallel": "En parallèle"
       }
     }
+  },
+  "panel": {
+    "alle_aktualisieren": "Tout mettre à jour",
+    "alle_aktualisieren_bereit": "{anzahl} mises à jour disponibles.",
+    "alle_aktualisieren_fortschritt": "Mise à jour de {fertig} sur {gesamt} …",
+    "alle_aktualisieren_fehler": "Échec de ces mises à jour",
+    "alle_aktualisieren_ergebnis": "{erfolgreich} mises à jour sur {gesamt} réussies ; {fehlgeschlagen} échec(s)."
   }
 }

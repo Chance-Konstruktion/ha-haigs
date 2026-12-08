@@ -238,5 +238,12 @@
         "parallel": "In parallel"
       }
     }
+  },
+  "panel": {
+    "alle_aktualisieren": "Update all",
+    "alle_aktualisieren_bereit": "{anzahl} updates available.",
+    "alle_aktualisieren_fortschritt": "Updating {fertig} of {gesamt} …",
+    "alle_aktualisieren_fehler": "These updates failed",
+    "alle_aktualisieren_ergebnis": "{erfolgreich} of {gesamt} updates succeeded; {fehlgeschlagen} failed."
   }
 }

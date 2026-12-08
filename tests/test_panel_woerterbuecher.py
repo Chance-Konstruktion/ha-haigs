@@ -271,3 +271,18 @@ def test_sprache_mappt_auf_einen_vorhandenen_block() -> None:
         "zh muss vor dem Rueckfall auf en geprueft werden -- "
         "auch zh-Hant-Nutzer bekommen so Chinesisch"
     )
+
+
+def test_alle_aktualisieren_nutzt_die_zentrale_installationsschranke() -> None:
+    """Alle Update-Auftraege gehen an den bestehenden HAIGS-Installationsweg."""
+    quelltext = _panel_text()
+    anfang = quelltext.index("async _alle_aktualisieren()")
+    ende = quelltext.index("\n  _fehlertext(", anfang)
+    methode = quelltext[anfang:ende]
+
+    assert 'type: "haigs/installieren"' in methode
+    assert "Promise.all(auftraege)" in methode
+    assert "status.fehler.push" in methode
+    assert "status.fertig += 1" in methode
+    assert "update.install" not in methode
+    assert "setTimeout" not in methode

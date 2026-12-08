@@ -238,5 +238,12 @@
         "parallel": "En paralelo"
       }
     }
+  },
+  "panel": {
+    "alle_aktualisieren": "Actualizar todo",
+    "alle_aktualisieren_bereit": "Hay {anzahl} actualizaciones disponibles.",
+    "alle_aktualisieren_fortschritt": "Actualizando {fertig} de {gesamt} …",
+    "alle_aktualisieren_fehler": "Estas actualizaciones han fallado",
+    "alle_aktualisieren_ergebnis": "{erfolgreich} de {gesamt} actualizaciones completadas; {fehlgeschlagen} han fallado."
   }
 }

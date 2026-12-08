@@ -118,6 +118,11 @@ const TEXTE = {
     erste_instanz: "Erste Instanz einrichten",
     instanz_verwalten:
       "Instanz öffnen — Abstand, Custom Repositories, Entfernen",
+    alle_aktualisieren: "Alle aktualisieren",
+    alle_aktualisieren_bereit: (anzahl) => `${anzahl} Aktualisierungen verfügbar.`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `Aktualisiere ${fertig} von ${gesamt} …`,
+    alle_aktualisieren_fehler: "Diese Aktualisierungen sind fehlgeschlagen",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `${erfolgreich} von ${gesamt} Aktualisierungen erfolgreich; ${fehlgeschlagen} fehlgeschlagen.`,
   },
   en: {
     titel: "HAIGS",
@@ -214,6 +219,11 @@ const TEXTE = {
     instanz_hinzufuegen: "Add instance",
     erste_instanz: "Set up the first instance",
     instanz_verwalten: "Open instance — interval, custom repositories, remove",
+    alle_aktualisieren: "Update all",
+    alle_aktualisieren_bereit: (anzahl) => `${anzahl} updates available.`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `Updating ${fertig} of ${gesamt} …`,
+    alle_aktualisieren_fehler: "These updates failed",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `${erfolgreich} of ${gesamt} updates succeeded; ${fehlgeschlagen} failed.`,
   },
   fr: {
     titel: "HAIGS",
@@ -310,6 +320,11 @@ const TEXTE = {
     instanz_hinzufuegen: "Ajouter une instance",
     erste_instanz: "Configurer la première instance",
     instanz_verwalten: "Ouvrir l'instance — intervalle, dépôts personnalisés, retrait",
+    alle_aktualisieren: "Tout mettre à jour",
+    alle_aktualisieren_bereit: (anzahl) => `${anzahl} mises à jour disponibles.`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `Mise à jour de ${fertig} sur ${gesamt} …`,
+    alle_aktualisieren_fehler: "Échec de ces mises à jour",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `${erfolgreich} mises à jour sur ${gesamt} réussies ; ${fehlgeschlagen} échec(s).`,
   },
   "zh-Hans": {
     titel: "HAIGS",
@@ -406,6 +421,11 @@ const TEXTE = {
     instanz_hinzufuegen: "添加实例",
     erste_instanz: "配置第一个实例",
     instanz_verwalten: "打开实例——间隔、自定义存储库、移除",
+    alle_aktualisieren: "全部更新",
+    alle_aktualisieren_bereit: (anzahl) => `有 ${anzahl} 项更新可用。`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `正在更新 ${fertig}/${gesamt} 项 …`,
+    alle_aktualisieren_fehler: "以下更新失败",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `${gesamt} 项中已成功更新 ${erfolgreich} 项，${fehlgeschlagen} 项失败。`,
   },
   ru: {
     titel: "HAIGS",
@@ -497,6 +517,11 @@ const TEXTE = {
     instanz_hinzufuegen: "Добавить экземпляр",
     erste_instanz: "Настроить первый экземпляр",
     instanz_verwalten: "Открыть настройки экземпляра — интервал проверки, пользовательские репозитории, удаление",
+    alle_aktualisieren: "Обновить всё",
+    alle_aktualisieren_bereit: (anzahl) => `Доступно обновлений: ${anzahl}.`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `Обновлено ${fertig} из ${gesamt} …`,
+    alle_aktualisieren_fehler: "Не удалось выполнить эти обновления",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `Успешно обновлено: ${erfolgreich} из ${gesamt}; ошибок: ${fehlgeschlagen}.`,
   },
   es: {
     titel: "HAIGS",
@@ -588,6 +613,11 @@ const TEXTE = {
     instanz_hinzufuegen: "Añadir instancia",
     erste_instanz: "Configurar la primera instancia",
     instanz_verwalten: "Abrir la instancia — intervalo de comprobación, repositorios personalizados, quitar",
+    alle_aktualisieren: "Actualizar todo",
+    alle_aktualisieren_bereit: (anzahl) => `Hay ${anzahl} actualizaciones disponibles.`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `Actualizando ${fertig} de ${gesamt} …`,
+    alle_aktualisieren_fehler: "Estas actualizaciones han fallado",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `${erfolgreich} de ${gesamt} actualizaciones completadas; ${fehlgeschlagen} han fallado.`,
   },
 };
 
@@ -1099,6 +1129,11 @@ const LADEN_TEXTE = {
     dialog_uebernehmen_text: (p) =>
       `${p} existiert schon und wurde nicht von HAIGS installiert (Handinstallation oder Marketplace). HAIGS kann den Ordner durch die gewählte Version ersetzen und ab dann verwalten. Der jetzige Inhalt des Ordners wird überschrieben.`,
     uebernehmen: "Übernehmen und installieren",
+    alle_aktualisieren: "Alle aktualisieren",
+    alle_aktualisieren_bereit: (anzahl) => `${anzahl} Aktualisierungen verfügbar.`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `Aktualisiere ${fertig} von ${gesamt} …`,
+    alle_aktualisieren_fehler: "Diese Aktualisierungen sind fehlgeschlagen",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `${erfolgreich} von ${gesamt} Aktualisierungen erfolgreich; ${fehlgeschlagen} fehlgeschlagen.`,
   },
   en: {
     titel: "HAIGS",
@@ -1191,6 +1226,11 @@ const LADEN_TEXTE = {
     dialog_uebernehmen_text: (p) =>
       `${p} already exists and was not installed by HAIGS (manual installation or Marketplace). HAIGS can replace it with the selected version and manage it from then on. The current content of that folder will be overwritten.`,
     uebernehmen: "Take over and install",
+    alle_aktualisieren: "Update all",
+    alle_aktualisieren_bereit: (anzahl) => `${anzahl} updates available.`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `Updating ${fertig} of ${gesamt} …`,
+    alle_aktualisieren_fehler: "These updates failed",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `${erfolgreich} of ${gesamt} updates succeeded; ${fehlgeschlagen} failed.`,
   },
   fr: {
     titel: "HAIGS",
@@ -1283,6 +1323,11 @@ const LADEN_TEXTE = {
     dialog_uebernehmen_text: (p) =>
       `${p} existe déjà et n'a pas été installé par HAIGS (installation manuelle ou Marketplace). HAIGS peut le remplacer par la version choisie et le gérer ensuite. Le contenu actuel de ce dossier sera écrasé.`,
     uebernehmen: "Reprendre et installer",
+    alle_aktualisieren: "Tout mettre à jour",
+    alle_aktualisieren_bereit: (anzahl) => `${anzahl} mises à jour disponibles.`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `Mise à jour de ${fertig} sur ${gesamt} …`,
+    alle_aktualisieren_fehler: "Échec de ces mises à jour",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `${erfolgreich} mises à jour sur ${gesamt} réussies ; ${fehlgeschlagen} échec(s).`,
   },
   "zh-Hans": {
     titel: "HAIGS",
@@ -1375,6 +1420,11 @@ const LADEN_TEXTE = {
     dialog_uebernehmen_text: (p) =>
       `${p} 已存在，且并非由 HAIGS 安装（手动安装或来自 Marketplace）。HAIGS 可以用所选版本替换它并从此接管管理。该文件夹的现有内容将被覆盖。`,
     uebernehmen: "接管并安装",
+    alle_aktualisieren: "全部更新",
+    alle_aktualisieren_bereit: (anzahl) => `有 ${anzahl} 项更新可用。`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `正在更新 ${fertig}/${gesamt} 项 …`,
+    alle_aktualisieren_fehler: "以下更新失败",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `${gesamt} 项中已成功更新 ${erfolgreich} 项，${fehlgeschlagen} 项失败。`,
   },
   ru: {
     titel: "HAIGS",
@@ -1467,6 +1517,11 @@ const LADEN_TEXTE = {
     dialog_uebernehmen_text: (p) =>
       `${p} уже существует и был установлен не через HAIGS (вручную или из Marketplace). HAIGS может заменить его выбранной версией и далее управлять им. Содержимое этой папки будет перезаписано.`,
     uebernehmen: "Взять под управление и установить",
+    alle_aktualisieren: "Обновить всё",
+    alle_aktualisieren_bereit: (anzahl) => `Доступно обновлений: ${anzahl}.`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `Обновлено ${fertig} из ${gesamt} …`,
+    alle_aktualisieren_fehler: "Не удалось выполнить эти обновления",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `Успешно обновлено: ${erfolgreich} из ${gesamt}; ошибок: ${fehlgeschlagen}.`,
   },
   es: {
     titel: "HAIGS",
@@ -1559,6 +1614,11 @@ const LADEN_TEXTE = {
     dialog_uebernehmen_text: (p) =>
       `${p} ya existe y no lo instaló HAIGS (se instaló manualmente o desde Marketplace). HAIGS puede sustituirlo por la versión elegida y gestionarlo a partir de ahora. Se sobrescribirá el contenido actual de esa carpeta.`,
     uebernehmen: "Adoptar e instalar",
+    alle_aktualisieren: "Actualizar todo",
+    alle_aktualisieren_bereit: (anzahl) => `Hay ${anzahl} actualizaciones disponibles.`,
+    alle_aktualisieren_fortschritt: (fertig, gesamt) => `Actualizando ${fertig} de ${gesamt} …`,
+    alle_aktualisieren_fehler: "Estas actualizaciones han fallado",
+    alle_aktualisieren_ergebnis: (erfolgreich, gesamt, fehlgeschlagen) => `${erfolgreich} de ${gesamt} actualizaciones completadas; ${fehlgeschlagen} han fallado.`,
   },
 };
 
@@ -1853,6 +1913,60 @@ class HaigsPanel extends HTMLElement {
     }
     this._erneuert_am = Date.now();
     this._beschaeftigt = false;
+  }
+
+
+  async _alle_aktualisieren() {
+    if (this._beschaeftigt || (this._alle_aktualisieren_status && this._alle_aktualisieren_status.laeuft)) return;
+    const t = this._t;
+    const eintraege = this._eintraege.filter(
+      (e) => this._status(e) === "aktualisierbar" && e.storage_key
+    );
+    if (!eintraege.length) return;
+
+    const status = {
+      laeuft: true,
+      gesamt: eintraege.length,
+      fertig: 0,
+      erfolgreich: 0,
+      fehler: [],
+      neustart: false,
+    };
+    this._alle_aktualisieren_status = status;
+    this._beschaeftigt = true;
+    this._zeichne_alle_aktualisieren();
+
+    // Alle Auftraege gehen sofort an denselben Befehl wie Einzelupdates.
+    // Die zentrale Schranke aus #44 regelt die Reihenfolge/Parallelitaet;
+    // das Panel baut ausdruecklich keine eigene Warteschlange.
+    const auftraege = eintraege.map(async (eintrag) => {
+      try {
+        await this._hass.callWS({
+          type: "haigs/installieren",
+          storage_key: eintrag.storage_key,
+        });
+        status.erfolgreich += 1;
+        if (eintrag.kategorie === "integration") status.neustart = true;
+      } catch (fehler) {
+        status.fehler.push({
+          name: (eintrag.name || eintrag.full_name || eintrag.storage_key).split("/").pop(),
+          text: this._fehlertext(fehler),
+        });
+      } finally {
+        status.fertig += 1;
+        this._zeichne_alle_aktualisieren();
+      }
+    });
+    await Promise.all(auftraege);
+
+    status.laeuft = false;
+    this._beschaeftigt = false;
+    this._erneuert_am = 0;
+    await this._erneuern();
+    this._zeichne_alle_aktualisieren();
+    this._melde(t.alle_aktualisieren_ergebnis(
+      status.erfolgreich, status.gesamt, status.fehler.length
+    ));
   }
 
   _fehlertext(fehler) {
@@ -2189,7 +2303,8 @@ class HaigsPanel extends HTMLElement {
     tabelle.append(this._filterflaeche);
 
     this._tabelle = tabelle;
-    this._listenseite = knoten("div", { class: "hl-seite" }, tabelle);
+    this._bulk_platz = knoten("div", { class: "hl-bulk-platz", hidden: true });
+    this._listenseite = knoten("div", { class: "hl-seite hl-liste" }, this._bulk_platz, tabelle);
     this._detailseite = knoten("div", { class: "hl-seite hl-detail", hidden: true });
     this._dialogplatz = knoten("div", {});
     wurzel.append(this._listenseite, this._detailseite, this._dialogplatz);
@@ -2208,6 +2323,7 @@ class HaigsPanel extends HTMLElement {
       this._tabelle.noDataText = this._t.keine_instanz;
     }
     this._zeichne_filter();
+    this._zeichne_alle_aktualisieren();
     if (this._warte_auf_id && this._zeilen_karte.has(this._warte_auf_id)) {
       const id = this._warte_auf_id;
       this._warte_auf_id = null;
@@ -2220,6 +2336,82 @@ class HaigsPanel extends HTMLElement {
         this._zeichne_detail();
       }
     }
+  }
+
+
+  _zeichne_alle_aktualisieren() {
+    if (!this._bulk_platz) return;
+    const t = this._t;
+    const eintraege = this._eintraege.filter(
+      (e) => this._status(e) === "aktualisierbar" && e.storage_key
+    );
+    const status = this._alle_aktualisieren_status;
+    const laeuft = !!(status && status.laeuft);
+    const sichtbar = eintraege.length > 0 || laeuft ||
+      (status && (status.fehler.length > 0 || status.neustart));
+    if (!sichtbar) {
+      this._bulk_platz.hidden = true;
+      this._bulk_platz.replaceChildren();
+      return;
+    }
+
+    const titel = eintraege.length ? t.gruppen.aktualisierbar :
+      status && status.neustart ? t.neustart_noetig : t.alle_aktualisieren_fehler;
+    const meta = laeuft
+      ? t.alle_aktualisieren_fortschritt(status.fertig, status.gesamt)
+      : eintraege.length ? t.alle_aktualisieren_bereit(eintraege.length) : "";
+    const kopf = knoten(
+      "div",
+      { class: "hl-bulk-kopf" },
+      knoten(
+        "div",
+        { class: "hl-bulk-beschriftung" },
+        knoten("div", { class: "hl-bulk-titel" }, titel),
+        meta ? knoten("div", { class: "hl-bulk-meta" }, meta) : ""
+      )
+    );
+    if (eintraege.length) {
+      kopf.append(knoten(
+        "button",
+        {
+          class: "hl-bulk-knopf",
+          disabled: laeuft || this._beschaeftigt,
+          onclick: () => this._alle_aktualisieren(),
+        },
+        laeuft ? t.alle_aktualisieren_fortschritt(status.fertig, status.gesamt) : t.alle_aktualisieren
+      ));
+    }
+
+    const karte = knoten("ha-card", { class: "hl-bulk-karte" }, kopf);
+    if (status && status.fehler.length) {
+      const liste = knoten("ul", { class: "hl-bulk-fehler" });
+      for (const fehler of status.fehler) {
+        liste.append(knoten("li", {}, fehler.name + ": " + fehler.text));
+      }
+      karte.append(knoten(
+        "ha-alert",
+        { "alert-type": "error", title: t.alle_aktualisieren_fehler },
+        liste
+      ));
+    }
+    if (status && status.neustart) {
+      const hinweis = knoten(
+        "ha-alert",
+        { "alert-type": "warning", title: t.neustart_noetig },
+        t.neustart_text
+      );
+      hinweis.append(knoten(
+        "ha-button",
+        {
+          slot: "action",
+          onclick: () => this._hass.callService("homeassistant", "restart"),
+        },
+        t.neustart_knopf
+      ));
+      karte.append(hinweis);
+    }
+    this._bulk_platz.hidden = false;
+    this._bulk_platz.replaceChildren(karte);
   }
 
   _zeichne_filter() {
@@ -2875,6 +3067,22 @@ const LADEN_STIL = `
   }
   .hl-seite { height: 100%; }
   .hl-seite[hidden] { display: none; }
+  .hl-liste { display: flex; flex-direction: column; min-height: 0; }
+  .hl-liste > hass-tabs-subpage-data-table { flex: 1 1 auto; height: auto; min-height: 0; }
+  .hl-bulk-platz { flex: 0 0 auto; padding: 8px 16px 0; box-sizing: border-box; }
+  .hl-bulk-karte { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; }
+  .hl-bulk-kopf { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .hl-bulk-beschriftung { min-width: 0; }
+  .hl-bulk-titel { font-weight: 600; }
+  .hl-bulk-meta { color: var(--secondary-text-color); font-size: 12px; }
+  .hl-bulk-knopf {
+    flex: 0 0 auto; min-height: 40px; padding: 0 18px;
+    border: 0; border-radius: 20px; cursor: pointer;
+    background: var(--hl-akzent); color: var(--hl-akzent-text);
+    font: inherit; font-weight: 500;
+  }
+  .hl-bulk-knopf:disabled { cursor: default; opacity: .55; }
+  .hl-bulk-fehler { margin: 4px 0 0; padding-left: 20px; }
   hass-tabs-subpage-data-table { height: 100%; }
   .hl-warte, .hl-warte-klein {
     display: flex; align-items: center; justify-content: center;
