@@ -44,8 +44,11 @@
           "abstand": "Herzschlag-Abstand",
           "entwickler": "Entwicklermodus",
           "repository": "Custom Repository hinzufügen",
+          "github_token": "GitHub-Token (optional)",
           "eintraege": "Beobachtete Repositories",
           "katalog": "Offizielle HACS-Repos anzeigen",
+          "karten": "Dashboard-Karten",
+          "installation": "Installationen",
           "sprache": "Sprache"
         }
       },
@@ -69,6 +72,13 @@
           "kategorie": "Kategorie des Repository"
         }
       },
+      "github_token": {
+        "title": "GitHub-Token",
+        "description": "Ohne Token erlaubt GitHub 60 Abfragen pro Stunde, das reicht für eine Handvoll eigener GitHub-Repositories. Ein Token hebt die Grenze auf 5000. Ein feingranulares Token mit reinem Lesezugriff auf öffentliche Repositories genügt. Es wird nur an api.github.com gesendet. Ein leeres Feld entfernt ein gespeichertes Token.",
+        "data": {
+          "token": "Token (leer = entfernen)"
+        }
+      },
       "eintraege": {
         "title": "Beobachtete Repositories",
         "description": "Derzeit beobachtet:\n{liste}",
@@ -82,6 +92,21 @@
         "description": "Zeigt die Repositories des offiziellen HACS-Katalogs (Integrationen, Plugins, Themes) im HAIGS-Laden an, damit ein einziger Store in der Seitenleiste genügt. Kein Token nötig; der Katalog kommt von data-v2.hacs.xyz. Der Entwicklermodus gilt dafür nicht.",
         "data": {
           "katalog_anzeigen": "Offizielle HACS-Repos anzeigen"
+        }
+      },
+      "karten": {
+        "title": "Dashboard-Karten",
+        "description": "Nach Installation oder Update einer Karte (Kategorie plugin) trägt HAIGS sie selbst in die Dashboard-Ressourcen ein, mit der Version in der Adresse, damit der Browser die neue Datei lädt. Nach der Deinstallation wird die Ressource entfernt. Angefasst werden nur Ressourcen unter /local/community/<Ordner>/ oder /hacsfiles/<Ordner>/ dieser Karte. Im YAML-Modus ändert HAIGS nichts; eine Reparaturmeldung nennt dann die passende Zeile.",
+        "data": {
+          "karten_ressourcen": "Installierte Karten in die Dashboard-Ressourcen eintragen"
+        }
+      },
+      "installation": {
+        "title": "Installationen",
+        "description": "Lege fest, ob HAIGS Repositories der Reihe nach oder mehrere gleichzeitig installiert und aktualisiert. Der Reihe nach schont die Quelle und Home Assistant; parallel geht schneller, wenn viele Updates warten. Aufträge, die warten müssen, werden eingereiht, nicht abgewiesen. Gilt für Updates, das Panel und die Übernahme von HACS.",
+        "data": {
+          "installation": "Ablauf",
+          "parallel_max": "Höchstens gleichzeitig (nur parallel)"
         }
       },
       "entwickler": {
@@ -105,6 +130,7 @@
       "nicht_gefunden": "Dort liegt kein Projekt -- {grund}",
       "verbindung_fehlgeschlagen": "Verbindung fehlgeschlagen -- {grund}",
       "host_nicht_erreichbar": "Instanz nicht erreichbar -- {grund}",
+      "ratenlimit": "Die Abfragegrenze von GitHub ist erreicht; ab {zeit} UTC wieder versuchen oder in den Optionen ein GitHub-Token hinterlegen",
       "bereits_vorhanden": "Bereits beobachtet -- {grund}",
       "kategorie_unbekannt": "Unbekannte Kategorie -- {grund}",
       "nicht_bereit": "Die Integration ist gerade nicht bereit; gleich nochmal versuchen",
@@ -140,6 +166,10 @@
     "neustart_nach_installation": {
       "title": "Neustart noetig: {name}",
       "description": "{aktion} der Version {version} liegt als Dateien bereit -- Home Assistant laedt Integrationen aber nur beim Start. Ein Neustart macht die Aenderung wirksam; danach verschwindet dieser Hinweis von selbst."
+    },
+    "ressource_yaml": {
+      "title": "{name} von Hand in die Dashboard-Ressourcen eintragen",
+      "description": "Deine Dashboards laufen im YAML-Modus, deshalb ändert HAIGS die Ressourcen nicht. Trage diese Zeile in deiner YAML-Konfiguration unter lovelace → resources ein und lade die Dashboards neu:\n\n- url: {url}\n  type: module\n\nDiese Meldung verschwindet, wenn die Karte deinstalliert wird."
     }
   },
   "exceptions": {
@@ -199,6 +229,74 @@
     },
     "ziel_unbeweglich": {
       "message": "Das Ziel lässt sich nicht wegbewegen: {grund}"
+    },
+    "repository_nicht_gefunden": {
+      "message": "Repository {repository} wurde in HAIGS nicht gefunden."
+    },
+    "repository_mehrdeutig": {
+      "message": "Repository-Angabe {repository} ist nicht eindeutig. Verwende den stabilen Schlüssel provider@host:id."
+    },
+    "repository_ohne_update_entity": {
+      "message": "Für Repository {repository} ist keine HAIGS-Update-Entität verfügbar."
+    },
+    "deinstallation_fehlgeschlagen": {
+      "message": "Die installierten Dateien konnten nicht entfernt werden: {grund}"
+    }
+  },
+  "selector": {
+    "installation": {
+      "options": {
+        "sequenziell": "Der Reihe nach",
+        "parallel": "Parallel"
+      }
+    }
+  },
+  "panel": {
+    "alle_aktualisieren": "Alle aktualisieren",
+    "alle_aktualisieren_bereit": "{anzahl} Aktualisierungen verfügbar.",
+    "alle_aktualisieren_fortschritt": "Aktualisiere {fertig} von {gesamt} …",
+    "alle_aktualisieren_fehler": "Diese Aktualisierungen sind fehlgeschlagen",
+    "alle_aktualisieren_ergebnis": "{erfolgreich} von {gesamt} Aktualisierungen erfolgreich; {fehlgeschlagen} fehlgeschlagen.",
+    "service_install": "Repository installieren",
+    "service_remove": "Repository entfernen",
+    "service_check_now": "Jetzt nach Updates suchen"
+  },
+  "services": {
+    "install": {
+      "name": "Repository installieren",
+      "description": "Installiert ein beobachtetes Repository. Ohne Version wird die neueste verfügbare Version installiert.",
+      "fields": {
+        "repository": {
+          "name": "Repository",
+          "description": "Stabiler HAIGS-Schlüssel (provider@host:id), eindeutiger Repository-Name oder Update-Entity-ID."
+        },
+        "version": {
+          "name": "Version",
+          "description": "Optional. Leer lassen, um die neueste verfügbare Version zu installieren."
+        },
+        "uebernehmen": {
+          "name": "Belegten Ordner übernehmen",
+          "description": "Nur aktivieren, wenn ein vorhandener, nicht von HAIGS verwalteter Zielordner ersetzt werden darf."
+        }
+      }
+    },
+    "remove": {
+      "name": "Repository entfernen",
+      "description": "Entfernt ein Repository aus der HAIGS-Beobachtung. Installierte Dateien bleiben standardmäßig erhalten.",
+      "fields": {
+        "repository": {
+          "name": "Repository",
+          "description": "Stabiler HAIGS-Schlüssel, eindeutiger Repository-Name oder Update-Entity-ID."
+        },
+        "dateien_deinstallieren": {
+          "name": "Installierte Dateien ebenfalls entfernen",
+          "description": "Deinstalliert zuerst die von HAIGS verwalteten Dateien. Bei einem Deinstallationsfehler bleibt das Repository in der Liste."
+        }
+      }
+    },
+    "check_now": {
+      "name": "Jetzt nach Updates suchen",
+      "description": "Startet sofort eine Update-Prüfung für alle eingerichteten HAIGS-Instanzen und aktualisiert die gespeicherten Listen."
     }
   }
 }

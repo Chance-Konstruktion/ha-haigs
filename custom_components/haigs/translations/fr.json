@@ -44,8 +44,11 @@
           "abstand": "Intervalle de vérification",
           "entwickler": "Mode développeur",
           "repository": "Ajouter un dépôt personnalisé",
+          "github_token": "Jeton GitHub (facultatif)",
           "eintraege": "Dépôts suivis",
           "katalog": "Afficher les dépôts HACS officiels",
+          "karten": "Cartes du tableau de bord",
+          "installation": "Installations",
           "sprache": "Langue"
         }
       },
@@ -69,6 +72,13 @@
           "kategorie": "Catégorie du dépôt"
         }
       },
+      "github_token": {
+        "title": "Jeton GitHub",
+        "description": "Sans jeton, GitHub autorise 60 requêtes par heure, ce qui suffit pour quelques dépôts GitHub personnels. Un jeton porte la limite à 5000. Un jeton à granularité fine avec un accès en lecture seule aux dépôts publics suffit. Il n'est envoyé qu'à api.github.com. Laissez le champ vide pour supprimer un jeton enregistré.",
+        "data": {
+          "token": "Jeton (vide = supprimer)"
+        }
+      },
       "eintraege": {
         "title": "Dépôts suivis",
         "description": "Actuellement suivis :\n{liste}",
@@ -82,6 +92,21 @@
         "description": "Affiche les dépôts du catalogue HACS officiel (intégrations, plugins, thèmes) dans la boutique HAIGS, pour qu'une seule boutique suffise dans la barre latérale. Aucun jeton nécessaire ; le catalogue est lu depuis data-v2.hacs.xyz. Le mode développeur ne s'y applique pas.",
         "data": {
           "katalog_anzeigen": "Afficher les dépôts HACS officiels"
+        }
+      },
+      "karten": {
+        "title": "Cartes du tableau de bord",
+        "description": "Après l'installation ou la mise à jour d'une carte (catégorie plugin), HAIGS l'ajoute lui-même aux ressources du tableau de bord, avec la version dans l'adresse pour que le navigateur charge le nouveau fichier. Après la désinstallation, la ressource est supprimée. Seules les ressources sous /local/community/<dossier>/ ou /hacsfiles/<dossier>/ de cette carte sont modifiées. En mode YAML, rien n'est modifié ; un message de réparation indique alors la ligne à ajouter.",
+        "data": {
+          "karten_ressourcen": "Ajouter les cartes installées aux ressources du tableau de bord"
+        }
+      },
+      "installation": {
+        "title": "Installations",
+        "description": "Choisissez si HAIGS installe et met à jour les dépôts l'un après l'autre ou plusieurs à la fois. L'un après l'autre ménage la source et Home Assistant ; en parallèle est plus rapide quand beaucoup de mises à jour attendent. Les tâches qui doivent attendre sont mises en file, pas refusées. S'applique aux mises à jour, au panneau et à la reprise depuis HACS.",
+        "data": {
+          "installation": "Déroulement",
+          "parallel_max": "Au plus en même temps (parallèle uniquement)"
         }
       },
       "entwickler": {
@@ -105,6 +130,7 @@
       "nicht_gefunden": "Aucun projet à cette adresse -- {grund}",
       "verbindung_fehlgeschlagen": "Échec de la connexion -- {grund}",
       "host_nicht_erreichbar": "Instance injoignable -- {grund}",
+      "ratenlimit": "La limite de requêtes de GitHub est atteinte ; réessayez après {zeit} UTC ou définissez un jeton GitHub dans les options",
       "bereits_vorhanden": "Déjà suivi -- {grund}",
       "kategorie_unbekannt": "Catégorie inconnue -- {grund}",
       "nicht_bereit": "L'intégration n'est pas prête ; réessayez dans un instant",
@@ -140,6 +166,10 @@
     "neustart_nach_installation": {
       "title": "Redémarrage nécessaire : {name}",
       "description": "{aktion} de la version {version} est en place sous forme de fichiers — mais Home Assistant ne charge les intégrations qu'au démarrage. Un redémarrage applique la modification ; ce message s'efface ensuite de lui-même."
+    },
+    "ressource_yaml": {
+      "title": "Ajouter {name} à la main aux ressources du tableau de bord",
+      "description": "Vos tableaux de bord utilisent le mode YAML, HAIGS ne modifie donc pas les ressources. Ajoutez cette ligne sous lovelace → resources dans votre configuration YAML puis rechargez les tableaux de bord :\n\n- url: {url}\n  type: module\n\nCe message disparaît lorsque la carte est désinstallée."
     }
   },
   "exceptions": {
@@ -199,6 +229,74 @@
     },
     "ziel_unbeweglich": {
       "message": "La cible ne peut pas être déplacée : {grund}"
+    },
+    "repository_nicht_gefunden": {
+      "message": "Le dépôt {repository} est introuvable dans HAIGS."
+    },
+    "repository_mehrdeutig": {
+      "message": "La référence au dépôt {repository} est ambiguë. Utilisez la clé stable provider@host:id."
+    },
+    "repository_ohne_update_entity": {
+      "message": "Aucune entité de mise à jour HAIGS n’est disponible pour le dépôt {repository}."
+    },
+    "deinstallation_fehlgeschlagen": {
+      "message": "Les fichiers installés n’ont pas pu être supprimés : {grund}"
+    }
+  },
+  "selector": {
+    "installation": {
+      "options": {
+        "sequenziell": "L'un après l'autre",
+        "parallel": "En parallèle"
+      }
+    }
+  },
+  "panel": {
+    "alle_aktualisieren": "Tout mettre à jour",
+    "alle_aktualisieren_bereit": "{anzahl} mises à jour disponibles.",
+    "alle_aktualisieren_fortschritt": "Mise à jour de {fertig} sur {gesamt} …",
+    "alle_aktualisieren_fehler": "Échec de ces mises à jour",
+    "alle_aktualisieren_ergebnis": "{erfolgreich} mises à jour sur {gesamt} réussies ; {fehlgeschlagen} échec(s).",
+    "service_install": "Installer le dépôt",
+    "service_remove": "Retirer le dépôt",
+    "service_check_now": "Rechercher les mises à jour"
+  },
+  "services": {
+    "install": {
+      "name": "Installer le dépôt",
+      "description": "Installe un dépôt surveillé. Sans version précisée, la dernière version disponible est installée.",
+      "fields": {
+        "repository": {
+          "name": "Dépôt",
+          "description": "Clé HAIGS stable (provider@host:id), nom de dépôt unique ou identifiant d’entité update."
+        },
+        "version": {
+          "name": "Version",
+          "description": "Facultatif. Laisser vide pour installer la dernière version disponible."
+        },
+        "uebernehmen": {
+          "name": "Remplacer le dossier existant",
+          "description": "À activer uniquement si un dossier cible existant, non géré par HAIGS, peut être remplacé."
+        }
+      }
+    },
+    "remove": {
+      "name": "Retirer le dépôt",
+      "description": "Retire un dépôt de la surveillance HAIGS. Les fichiers installés sont conservés par défaut.",
+      "fields": {
+        "repository": {
+          "name": "Dépôt",
+          "description": "Clé HAIGS stable, nom de dépôt unique ou identifiant d’entité update."
+        },
+        "dateien_deinstallieren": {
+          "name": "Supprimer aussi les fichiers installés",
+          "description": "Désinstalle d’abord les fichiers gérés par HAIGS. En cas d’échec, le dépôt reste dans la liste."
+        }
+      }
+    },
+    "check_now": {
+      "name": "Rechercher les mises à jour",
+      "description": "Lance immédiatement une vérification des mises à jour sur toutes les instances HAIGS configurées et actualise les listes enregistrées."
     }
   }
 }

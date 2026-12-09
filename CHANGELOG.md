@@ -10,6 +10,19 @@ Neues Versionsschema: Jahr.MonatTag (26.1208 = 8. Dezember 2026). Home
 Assistant und HACS sortieren es richtig nach 0.8.0 ein.
 
 ### Neu
+- Umzug von HACS mit einem Klick (#41): *Von HACS übernehmen* im
+  Werkzeugmenü liest `.storage/hacs.repositories` (nur lesen), bietet die
+  installierten Repos mit Haken an und übernimmt die gewählten über den
+  GitHub-Eintrag, mit der Version aus HACS oder sonst der neuesten.
+- Installationen der Reihe nach oder parallel (#44): Option
+  *Installation* (sequenziell, parallel mit 2 bis 10 gleichzeitig).
+- *Alle aktualisieren* im Panel (#39), hält sich an die Grenze aus #44.
+- Eigene GitHub-Repos neben dem HACS-Katalog (#38), mit optionalem
+  GitHub-Token.
+- Dashboard-Karten tragen sich in die Lovelace-Ressourcen ein (#40), mit
+  Versionskennung; im YAML-Modus ein Hinweis in den Reparaturen;
+  abschaltbar (`karten_ressourcen`).
+- Dienste `haigs.install`, `haigs.remove` und `haigs.check_now` (#42).
 - Sechs Sprachen: Chinesisch (ha-haigs#36), Russisch und Spanisch kommen
   zu Deutsch, Englisch und Französisch dazu, für Einrichtung, Optionen,
   Meldungen und das ganze Panel. zh-Hant-Nutzer bekommen Chinesisch

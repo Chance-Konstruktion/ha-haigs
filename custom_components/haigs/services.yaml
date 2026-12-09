@@ -1,0 +1,43 @@
+install:
+  name: Install repository
+  description: Install a watched repository. If no version is supplied, the latest available version is installed.
+  fields:
+    repository:
+      name: Repository
+      description: Stable HAIGS key (provider@host:id), unique repository name, or update entity ID.
+      required: true
+      selector:
+        text:
+    version:
+      name: Version
+      description: Optional. Leave empty to install the latest available version.
+      required: false
+      selector:
+        text:
+    uebernehmen:
+      name: Take over occupied folder
+      description: Enable only when an existing target folder not managed by HAIGS may be replaced.
+      required: false
+      default: false
+      selector:
+        boolean:
+remove:
+  name: Remove repository
+  description: Remove a repository from HAIGS monitoring. Installed files are kept by default.
+  fields:
+    repository:
+      name: Repository
+      description: Stable HAIGS key, unique repository name, or update entity ID.
+      required: true
+      selector:
+        text:
+    dateien_deinstallieren:
+      name: Also remove installed files
+      description: First uninstall the files managed by HAIGS. If uninstalling fails, the repository remains in the list.
+      required: false
+      default: false
+      selector:
+        boolean:
+check_now:
+  name: Check for updates now
+  description: Immediately checks all configured HAIGS instances for updates and refreshes the stored lists.

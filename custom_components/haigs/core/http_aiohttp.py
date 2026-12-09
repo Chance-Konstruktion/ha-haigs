@@ -48,7 +48,7 @@ from email.utils import parsedate_to_datetime
 from typing import Protocol
 from urllib.parse import urlsplit
 
-from .forge import ForgeFehler, NichtGefunden
+from .forge import ForgeFehler, NichtGefunden, Ratenlimit
 
 #: Wartezeit in Sekunden, wenn der Anbieter bei 429 keine vorgibt.
 STANDARD_WARTEZEIT = 1.0
@@ -420,6 +420,19 @@ class AiohttpClient:
             return
         if status == 404:
             raise NichtGefunden(f"nicht gefunden: {url}")
+        if status in (403, 429) and kopf.get("x-ratelimit-remaining") == "0":
+            # GitHub (Issue #38): das Kontingent ist verbraucht -- ohne
+            # Token 60 Abfragen die Stunde. Das ist kein verriegeltes
+            # Tor, sondern eine Pause; wann sie endet, steht im Kopf.
+            frei_ab = ""
+            reset = _ganzzahl(kopf.get("x-ratelimit-reset"))
+            if reset is not None:
+                frei_ab = datetime.fromtimestamp(reset, UTC).strftime("%H:%M")
+            raise Ratenlimit(
+                f"Abfragegrenze erreicht, wieder frei ab {frei_ab or '?'} UTC "
+                f"(HTTP {status}): {url}",
+                frei_ab,
+            )
         if status in (401, 403):
             raise TorVerriegelt(f"Token fehlt oder reicht nicht (HTTP {status}): {url}")
         if status == 429:

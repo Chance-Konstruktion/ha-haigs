@@ -37,6 +37,12 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
@@ -47,23 +53,30 @@ from .const import (
     CONF_ABSTAND_MINUTEN,
     CONF_ENTWICKLERMODUS,
     CONF_HOST,
+    CONF_INSTALLATION,
+    CONF_KARTEN_RESSOURCEN,
     CONF_KATALOG,
+    CONF_PARALLEL_MAX,
     CONF_PROVIDER,
     CONF_SCHEMA,
     CONF_SPRACHE,
     CONF_TOKEN,
     CONF_VERIFY_SSL,
     DOMAIN,
+    INSTALLATION_PARALLEL,
+    INSTALLATION_SEQUENZIELL,
+    PARALLEL_GRENZEN,
     SPRACHE_DEUTSCH,
     SPRACHE_ENGLISCH,
     STANDARD_ABSTAND_MINUTEN,
+    STANDARD_PARALLEL_MAX,
     STANDARD_SPRACHE,
     host_normalisieren,
     schema_aus_eingabe,
     sprache_von,
     token_host_mit_schema,
 )
-from .core.forge import ForgeFehler, NichtGefunden, RepositoryInfo
+from .core.forge import ForgeFehler, NichtGefunden, Ratenlimit, RepositoryInfo
 from .core.hacs_katalog_forge import KATALOG_HOST
 from .core.http_aiohttp import AiohttpClient
 from .core.identity import FORGEJO, GITEA, GITHUB, GITLAB, RepositoryIdentity
@@ -383,8 +396,19 @@ class HaigsOptionen(config_entries.OptionsFlow):
         self, benutzereingabe: dict[str, Any] | None = None
     ) -> FlowResult:
         if self._eintrag.data.get(CONF_PROVIDER) == GITHUB:
-            # Der Katalog kennt weder Entwicklermodus noch freie Adressen.
-            optionen = ["abstand", "katalog", "eintraege", "sprache"]
+            # Der Katalog kennt keinen Entwicklermodus. Eigene Adressen
+            # gehen seit Issue #38 ueber die GitHub-API, mit optionalem
+            # Token gegen die Grenze von 60 Abfragen die Stunde.
+            optionen = [
+                "abstand",
+                "repository",
+                "github_token",
+                "katalog",
+                "eintraege",
+                "karten",
+                "installation",
+                "sprache",
+            ]
         else:
             optionen = [
                 "abstand",
@@ -392,6 +416,8 @@ class HaigsOptionen(config_entries.OptionsFlow):
                 "repository",
                 "eintraege",
                 "katalog",
+                "karten",
+                "installation",
                 "sprache",
             ]
         return self.async_show_menu(step_id="init", menu_options=optionen)
@@ -454,6 +480,69 @@ class HaigsOptionen(config_entries.OptionsFlow):
                     vol.Required(CONF_ABSTAND_MINUTEN, default=aktuell): vol.All(
                         int, vol.Range(min=1)
                     )
+                }
+            ),
+        )
+
+    # -- Dashboard-Karten (Issue #40) -----------------------------------
+    async def async_step_karten(
+        self, benutzereingabe: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Schalter: installierte Karten selbst in die Ressourcen eintragen."""
+        if benutzereingabe is not None:
+            return self.async_create_entry(
+                title="",
+                data={
+                    **self._eintrag.options,
+                    CONF_KARTEN_RESSOURCEN: bool(benutzereingabe[CONF_KARTEN_RESSOURCEN]),
+                },
+            )
+        aktuell = self._eintrag.options.get(CONF_KARTEN_RESSOURCEN, True)
+        return self.async_show_form(
+            step_id="karten",
+            data_schema=vol.Schema(
+                {vol.Required(CONF_KARTEN_RESSOURCEN, default=aktuell): bool}
+            ),
+        )
+
+    # -- Installationen: der Reihe nach oder parallel (Issue #44) -------
+    async def async_step_installation(
+        self, benutzereingabe: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Wie viele Installationen gleichzeitig laufen duerfen."""
+        if benutzereingabe is not None:
+            return self.async_create_entry(
+                title="",
+                data={
+                    **self._eintrag.options,
+                    CONF_INSTALLATION: str(benutzereingabe[CONF_INSTALLATION]),
+                    CONF_PARALLEL_MAX: int(benutzereingabe[CONF_PARALLEL_MAX]),
+                },
+            )
+        optionen = self._eintrag.options
+        unten, oben = PARALLEL_GRENZEN
+        return self.async_show_form(
+            step_id="installation",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_INSTALLATION,
+                        default=optionen.get(CONF_INSTALLATION, INSTALLATION_SEQUENZIELL),
+                    ): SelectSelector(
+                        SelectSelectorConfig(
+                            options=[INSTALLATION_SEQUENZIELL, INSTALLATION_PARALLEL],
+                            translation_key=CONF_INSTALLATION,
+                            mode=SelectSelectorMode.LIST,
+                        )
+                    ),
+                    vol.Required(
+                        CONF_PARALLEL_MAX,
+                        default=optionen.get(CONF_PARALLEL_MAX, STANDARD_PARALLEL_MAX),
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=unten, max=oben, step=1, mode=NumberSelectorMode.BOX
+                        )
+                    ),
                 }
             ),
         )
@@ -552,6 +641,9 @@ class HaigsOptionen(config_entries.OptionsFlow):
         else:
             try:
                 info = await laufzeit.forge.repository(pfad)
+            except Ratenlimit as fehlgeschlag:
+                fehler["base"] = "ratenlimit"
+                platzhalter["zeit"] = fehlgeschlag.frei_ab or "?"
             except NichtGefunden as fehlgeschlag:
                 fehler["base"] = "nicht_gefunden"
                 platzhalter["grund"] = str(fehlgeschlag)
@@ -636,6 +728,34 @@ class HaigsOptionen(config_entries.OptionsFlow):
             data_schema=schema,
             errors=fehler,
             description_placeholders=platzhalter,
+        )
+
+    # -- GitHub-Token (Issue #38) --------------------------------------
+    async def async_step_github_token(
+        self, benutzereingabe: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Optionales GitHub-Token: hebt die Grenze von 60 auf 5000 Abfragen.
+
+        Es reist nur zu ``api.github.com`` (siehe ``GITHUB_TOKEN_HOST``).
+        Ein leeres Feld entfernt ein gespeichertes Token. Der Eintrag
+        laedt danach neu, damit der HTTP-Zugang das Token kennt.
+        """
+        if benutzereingabe is not None:
+            token = str(benutzereingabe.get(CONF_TOKEN) or "").strip()
+            self.hass.config_entries.async_update_entry(
+                self._eintrag, data={**self._eintrag.data, CONF_TOKEN: token}
+            )
+            self.hass.config_entries.async_schedule_reload(self._eintrag.entry_id)
+            return self.async_create_entry(title="", data=dict(self._eintrag.options))
+        return self.async_show_form(
+            step_id="github_token",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(CONF_TOKEN, default=""): TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.PASSWORD)
+                    )
+                }
+            ),
         )
 
     # -- Bahn M3: Eintraege verwalten -----------------------------------

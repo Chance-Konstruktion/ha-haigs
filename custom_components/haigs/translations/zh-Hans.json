@@ -44,8 +44,11 @@
           "abstand": "心跳间隔",
           "entwickler": "开发者模式",
           "repository": "添加自定义存储库",
+          "github_token": "GitHub 令牌（可选）",
           "eintraege": "已关注的存储库",
           "katalog": "显示 HACS 官方存储库",
+          "karten": "仪表板卡片",
+          "installation": "安装方式",
           "sprache": "语言"
         }
       },
@@ -69,6 +72,13 @@
           "kategorie": "存储库的类别"
         }
       },
+      "github_token": {
+        "title": "GitHub 令牌",
+        "description": "没有令牌时，GitHub 每小时允许 60 次请求，足够用于少量自己的 GitHub 仓库。令牌可将上限提高到 5000 次。只需一个对公共仓库具有只读权限的细粒度令牌。它只会发送到 api.github.com。留空即可删除已保存的令牌。",
+        "data": {
+          "token": "令牌（留空 = 删除）"
+        }
+      },
       "eintraege": {
         "title": "已关注的存储库",
         "description": "当前关注：\n{liste}",
@@ -82,6 +92,21 @@
         "description": "在 HAIGS 商店中显示 HACS 官方目录的存储库（集成、插件、主题），侧边栏一个商店入口就足够了。无需令牌；目录从 data-v2.hacs.xyz 读取。开发者模式不适用于它。",
         "data": {
           "katalog_anzeigen": "显示 HACS 官方存储库"
+        }
+      },
+      "karten": {
+        "title": "仪表板卡片",
+        "description": "安装或更新卡片（plugin 类别）后，HAIGS 会自动将其添加到仪表板资源中，地址中带有版本号，使浏览器加载新文件。卸载后资源会被移除。只会处理该卡片在 /local/community/<文件夹>/ 或 /hacsfiles/<文件夹>/ 下的资源。在 YAML 模式下不做任何更改，而是通过修复消息给出需要添加的行。",
+        "data": {
+          "karten_ressourcen": "将已安装的卡片添加到仪表板资源"
+        }
+      },
+      "installation": {
+        "title": "安装方式",
+        "description": "选择 HAIGS 是逐个安装和更新仓库，还是同时处理多个。逐个处理对来源和 Home Assistant 更友好；有很多更新等待时，并行更快。需要等待的任务会排队，而不会被拒绝。适用于更新、面板以及从 HACS 接管。",
+        "data": {
+          "installation": "方式",
+          "parallel_max": "最多同时（仅并行）"
         }
       },
       "entwickler": {
@@ -105,6 +130,7 @@
       "nicht_gefunden": "该地址下没有项目——{grund}",
       "verbindung_fehlgeschlagen": "连接失败——{grund}",
       "host_nicht_erreichbar": "实例无法访问——{grund}",
+      "ratenlimit": "GitHub 的请求次数已用完；请在 UTC {zeit} 之后重试，或在选项中设置 GitHub 令牌",
       "bereits_vorhanden": "已关注——{grund}",
       "kategorie_unbekannt": "未知类别——{grund}",
       "nicht_bereit": "集成尚未就绪，请稍后重试",
@@ -140,6 +166,10 @@
     "neustart_nach_installation": {
       "title": "需要重启：{name}",
       "description": "{aktion}（版本 {version}）已作为文件就位——但 Home Assistant 只在启动时加载集成。重启后更改才会生效；随后此提示会自动清除。"
+    },
+    "ressource_yaml": {
+      "title": "请手动将 {name} 添加到仪表板资源",
+      "description": "你的仪表板使用 YAML 模式，因此 HAIGS 不会修改资源。请在 YAML 配置的 lovelace → resources 下添加以下内容，然后重新加载仪表板：\n\n- url: {url}\n  type: module\n\n卸载该卡片后，此消息会自动消失。"
     }
   },
   "exceptions": {
@@ -199,6 +229,74 @@
     },
     "ziel_unbeweglich": {
       "message": "无法移走目标：{grund}"
+    },
+    "repository_nicht_gefunden": {
+      "message": "在 HAIGS 中找不到仓库 {repository}。"
+    },
+    "repository_mehrdeutig": {
+      "message": "仓库标识 {repository} 不唯一。请使用稳定标识 provider@host:id。"
+    },
+    "repository_ohne_update_entity": {
+      "message": "仓库 {repository} 没有可用的 HAIGS 更新实体。"
+    },
+    "deinstallation_fehlgeschlagen": {
+      "message": "无法删除已安装的文件：{grund}"
+    }
+  },
+  "selector": {
+    "installation": {
+      "options": {
+        "sequenziell": "逐个",
+        "parallel": "并行"
+      }
+    }
+  },
+  "panel": {
+    "alle_aktualisieren": "全部更新",
+    "alle_aktualisieren_bereit": "有 {anzahl} 项更新可用。",
+    "alle_aktualisieren_fortschritt": "正在更新 {fertig}/{gesamt} 项 …",
+    "alle_aktualisieren_fehler": "以下更新失败",
+    "alle_aktualisieren_ergebnis": "{gesamt} 项中已成功更新 {erfolgreich} 项，{fehlgeschlagen} 项失败。",
+    "service_install": "安装仓库",
+    "service_remove": "移除仓库",
+    "service_check_now": "立即检查更新"
+  },
+  "services": {
+    "install": {
+      "name": "安装仓库",
+      "description": "安装正在监视的仓库。未指定版本时，将安装最新可用版本。",
+      "fields": {
+        "repository": {
+          "name": "仓库",
+          "description": "HAIGS 稳定标识（provider@host:id）、唯一仓库名称或 update 实体 ID。"
+        },
+        "version": {
+          "name": "版本",
+          "description": "可选。留空则安装最新可用版本。"
+        },
+        "uebernehmen": {
+          "name": "接管已占用的目录",
+          "description": "仅在允许替换现有且非由 HAIGS 管理的目标目录时启用。"
+        }
+      }
+    },
+    "remove": {
+      "name": "移除仓库",
+      "description": "将仓库从 HAIGS 监视列表中移除。默认保留已安装的文件。",
+      "fields": {
+        "repository": {
+          "name": "仓库",
+          "description": "HAIGS 稳定标识、唯一仓库名称或 update 实体 ID。"
+        },
+        "dateien_deinstallieren": {
+          "name": "同时卸载已安装文件",
+          "description": "先卸载由 HAIGS 管理的文件。若卸载失败，仓库仍保留在列表中。"
+        }
+      }
+    },
+    "check_now": {
+      "name": "立即检查更新",
+      "description": "立即检查所有已配置的 HAIGS 实例是否有更新，并刷新已保存的列表。"
     }
   }
 }

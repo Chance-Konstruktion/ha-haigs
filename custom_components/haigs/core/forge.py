@@ -19,6 +19,18 @@ class NichtGefunden(ForgeFehler):
     """Das Repository gibt es nicht, oder der Zugang reicht nicht."""
 
 
+class Ratenlimit(ForgeFehler):
+    """Der Anbieter laesst gerade keine Abfrage mehr zu (GitHub: 60/Stunde).
+
+    ``frei_ab`` ist die Uhrzeit (UTC, ``HH:MM``), ab der wieder
+    gefragt werden darf -- leer, wenn der Anbieter sie nicht nennt.
+    """
+
+    def __init__(self, text: str, frei_ab: str = "") -> None:
+        super().__init__(text)
+        self.frei_ab = frei_ab
+
+
 @dataclass(frozen=True)
 class Release:
     """Eine veroeffentlichte Version."""

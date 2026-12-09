@@ -27,7 +27,13 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .aktualisierer import HaigsAktualisierer, hole_aktualisierer
-from .const import ATTRIBUT_NAMEN, DOMAIN, STANDARD_SPRACHE, sprache_von
+from .const import (
+    ATTRIBUT_NAMEN,
+    CONF_KARTEN_RESSOURCEN,
+    DOMAIN,
+    STANDARD_SPRACHE,
+    sprache_von,
+)
 from .core.aktualisierungen import Fund
 from .core.versionen import normalisiere
 from .core.zielpfade import ist_flach
@@ -38,6 +44,8 @@ from .installation import (
     installiere_version,
 )
 from .neustart import neustart_hinweis
+from .ressourcen import karte_abmelden, karte_anmelden
+from .schranke import schranke
 from .sichtbarkeit import lies_dialog_flag
 from .stand import integrations_domain
 
@@ -258,6 +266,28 @@ class HaigsUpdateEntity(UpdateEntity):
         namen = ATTRIBUT_NAMEN[sprache]
         return {namen[schluessel]: wert for schluessel, wert in werte.items()}
 
+    async def _karte_eintragen(self, alter_weg: str, pfad: str, version: str) -> None:
+        """Dashboard-Karten in die Lovelace-Ressourcen (Issue #40).
+
+        Ein Fehler hier macht die Installation nicht ungeschehen: die
+        Dateien liegen, nur der Eintrag fehlt -- das Protokoll sagt es.
+        """
+        if self._eintrag_aktuell.kategorie != "plugin":
+            return
+        ce = self._config_eintrag
+        if ce is not None and not ce.options.get(CONF_KARTEN_RESSOURCEN, True):
+            return
+        try:
+            if alter_weg and alter_weg != pfad:
+                await karte_abmelden(self.hass, self._eintrag_aktuell, alter_weg)
+            await karte_anmelden(self.hass, self._eintrag_aktuell, pfad, version)
+        except Exception as fehler:  # noqa: BLE001 - Zusatz, kein Fundament
+            _LOGGER.warning(
+                "%s: Dashboard-Ressource nicht eingetragen: %s",
+                self._eintrag_aktuell.anzeigename,
+                fehler,
+            )
+
     async def async_install(
         self, version: str | None = None, backup: bool = False
     ) -> None:
@@ -271,6 +301,28 @@ class HaigsUpdateEntity(UpdateEntity):
         await self.installiere(version)
 
     async def installiere(
+        self, version: str | None = None, uebernehmen: bool = False
+    ) -> None:
+        """Eingereiht nach der Option "Installationen" (Issue #44).
+
+        Der Reihe nach heisst: ein Lauf je Eintrag zur Zeit, die anderen
+        warten. Parallel heisst: bis zu N zugleich. Wer wartet, zeigt
+        schon "laeuft" -- der Auftrag ist angenommen, nicht abgewiesen.
+        """
+        ce = self._config_eintrag
+        if ce is None:
+            await self._installiere(version, uebernehmen)
+            return
+        self._laeuft_gerade = True
+        self._schreibe()
+        try:
+            async with schranke(self.hass, ce.entry_id, ce.options):
+                await self._installiere(version, uebernehmen)
+        finally:
+            self._laeuft_gerade = False
+            self._schreibe()
+
+    async def _installiere(
         self, version: str | None = None, uebernehmen: bool = False
     ) -> None:
         """Der eigentliche Lauf -- auch fuer den Befehl ``haigs/installieren``.
@@ -382,6 +434,7 @@ class HaigsUpdateEntity(UpdateEntity):
                     fehl,
                     pfad,
                 )
+        await self._karte_eintragen(alter_weg, pfad, ziel_version)
         mit_dialog = (
             await lies_dialog_flag(self.hass, pfad)
             if self._eintrag_aktuell.kategorie == "integration"

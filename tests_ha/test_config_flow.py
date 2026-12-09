@@ -676,6 +676,8 @@ async def test_options_menue_erscheint(hass: HomeAssistant, sitzung_einpflanzen)
         "repository",
         "eintraege",
         "katalog",
+        "karten",
+        "installation",
         "sprache",
     }
 
@@ -837,7 +839,7 @@ async def test_katalog_ein_und_ausschalten(
 async def test_katalog_eintrag_hat_ein_eigenes_menue(
     hass: HomeAssistant, sitzung_einpflanzen
 ) -> None:
-    """Der Katalog kennt weder Entwicklermodus noch freie Adressen."""
+    """Kein Entwicklermodus, aber eigene GitHub-Adressen und ein Token (#38)."""
     katalog_einpflanzen(sitzung_einpflanzen([]))
     ergebnis = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": "import"}, data={}
@@ -847,13 +849,135 @@ async def test_katalog_eintrag_hat_ein_eigenes_menue(
     eintrag = hass.config_entries.async_entries(DOMAIN)[0]
 
     menue = await hass.config_entries.options.async_init(eintrag.entry_id)
-    assert set(menue["menu_options"]) == {"abstand", "katalog", "eintraege", "sprache"}
+    assert set(menue["menu_options"]) == {
+        "abstand",
+        "repository",
+        "github_token",
+        "katalog",
+        "eintraege",
+        "karten",
+        "installation",
+        "sprache",
+    }
 
     # Ein zweiter Import legt keinen zweiten Eintrag an.
     nochmal = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": "import"}, data={}
     )
     assert nochmal["type"] is FlowResultType.ABORT
+
+
+# -- Eigene GitHub-Repositories (Issue #38) ------------------------------
+
+GITHUB_REPO = {
+    "id": 555,
+    "full_name": "Eigen/ha-neu",
+    "description": "Nicht im Katalog",
+    "default_branch": "main",
+    "topics": ["hacs-plugin"],
+    "html_url": "https://github.com/Eigen/ha-neu",
+}
+
+
+def github_api_einpflanzen(attrappe, antworten: dict[str, Aufzeichnung]) -> None:
+    """Die Sitzung beantwortet Adressen der GitHub-API nach Teilstueck."""
+    original = attrappe.get
+
+    async def get(url, params=None, headers=None):
+        for stueck, aufzeichnung in antworten.items():
+            if url.startswith("https://api.github.com") and stueck in url:
+                attrappe.abrufe.append((url, params, headers))
+                return aufzeichnung
+        return await original(url, params, headers)
+
+    attrappe.get = get
+
+
+async def katalog_eintrag(hass: HomeAssistant, sitzung_einpflanzen, api=None):
+    attrappe = sitzung_einpflanzen([])
+    katalog_einpflanzen(attrappe)
+    github_api_einpflanzen(attrappe, api or {})
+    ergebnis = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": "import"}, data={}
+    )
+    assert ergebnis["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    return hass.config_entries.async_entries(DOMAIN)[0], attrappe
+
+
+async def test_eigenes_github_repo_hinzufuegen(
+    hass: HomeAssistant, sitzung_einpflanzen, hass_storage
+) -> None:
+    roh = Aufzeichnung(text=json.dumps(GITHUB_REPO), kopfzeilen={})
+    eintrag, attrappe = await katalog_eintrag(
+        hass,
+        sitzung_einpflanzen,
+        {"/repos/Eigen/ha-neu": roh, "/repositories/555": roh},
+    )
+
+    ergebnis = await menue_waehlen(hass, eintrag, "repository")
+    ergebnis = await hass.config_entries.options.async_configure(
+        ergebnis["flow_id"], {CONF_ADRESSE: "https://github.com/Eigen/ha-neu"}
+    )
+    await hass.async_block_till_done()
+    assert ergebnis["step_id"] == "kategorie"
+    for feld in ergebnis["data_schema"].schema:
+        if feld.schema == CONF_KATEGORIE:
+            vorbelegung = feld.default() if callable(feld.default) else feld.default
+            assert vorbelegung == "plugin"
+
+    ergebnis = await hass.config_entries.options.async_configure(
+        ergebnis["flow_id"], {CONF_KATEGORIE: "plugin"}
+    )
+    await hass.async_block_till_done()
+    assert ergebnis["type"] is FlowResultType.CREATE_ENTRY
+    gespeichert = hass_storage["haigs.github_com"]["data"]["eintraege"]
+    assert gespeichert[0]["storage_key"] == "github@github.com:555"
+    # Ohne Token reist keine Authorization-Kopfzeile zur API.
+    api = [a for a in attrappe.abrufe if a[0].startswith("https://api.github.com")]
+    assert api and all("Authorization" not in (a[2] or {}) for a in api)
+
+
+async def test_github_ratenlimit_wird_benannt(
+    hass: HomeAssistant, sitzung_einpflanzen
+) -> None:
+    gesperrt = Aufzeichnung(
+        status=403,
+        text="",
+        kopfzeilen={"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1796000400"},
+    )
+    eintrag, _ = await katalog_eintrag(
+        hass, sitzung_einpflanzen, {"/repos/Eigen/ha-neu": gesperrt}
+    )
+    ergebnis = await menue_waehlen(hass, eintrag, "repository")
+    ergebnis = await hass.config_entries.options.async_configure(
+        ergebnis["flow_id"], {CONF_ADRESSE: "https://github.com/Eigen/ha-neu"}
+    )
+    assert ergebnis["errors"] == {"base": "ratenlimit"}
+    assert ergebnis["description_placeholders"]["zeit"] == "01:00"
+
+
+async def test_github_token_wird_gespeichert_und_entfernt(
+    hass: HomeAssistant, sitzung_einpflanzen
+) -> None:
+    eintrag, _ = await katalog_eintrag(hass, sitzung_einpflanzen)
+
+    ergebnis = await menue_waehlen(hass, eintrag, "github_token")
+    assert ergebnis["step_id"] == "github_token"
+    ergebnis = await hass.config_entries.options.async_configure(
+        ergebnis["flow_id"], {"token": "  geheim  "}
+    )
+    await hass.async_block_till_done()
+    assert ergebnis["type"] is FlowResultType.CREATE_ENTRY
+    assert eintrag.data["token"] == "geheim"
+    assert eintrag.state is ConfigEntryState.LOADED
+
+    ergebnis = await menue_waehlen(hass, eintrag, "github_token")
+    ergebnis = await hass.config_entries.options.async_configure(
+        ergebnis["flow_id"], {"token": ""}
+    )
+    await hass.async_block_till_done()
+    assert eintrag.data["token"] == ""
 
 
 # -- Repository hinzufuegen ---------------------------------------------
@@ -1483,3 +1607,97 @@ async def test_http_token_warnung_reist_vor_der_ersten_reise(
     assert warnungen_bei_aufruf == [1], (
         "genau eine Warnung muss VOR der Pruefverbindung im Protokoll stehen"
     )
+
+
+async def test_karten_schalter_bleibt_neben_anderen_optionen(
+    hass: HomeAssistant, sitzung_einpflanzen
+) -> None:
+    """Issue #40: der Schalter schreibt nur sein Feld, Voreinstellung an."""
+    eintrag, _ = await katalog_eintrag(hass, sitzung_einpflanzen)
+    hass.config_entries.async_update_entry(eintrag, options={CONF_ABSTAND_MINUTEN: 30})
+    await hass.async_block_till_done()
+
+    ergebnis = await menue_waehlen(hass, eintrag, "karten")
+    assert ergebnis["step_id"] == "karten"
+    assert ergebnis["data_schema"]({})["karten_ressourcen"] is True
+    ergebnis = await hass.config_entries.options.async_configure(
+        ergebnis["flow_id"], {"karten_ressourcen": False}
+    )
+    await hass.async_block_till_done()
+    assert ergebnis["type"] is FlowResultType.CREATE_ENTRY
+    assert eintrag.options == {CONF_ABSTAND_MINUTEN: 30, "karten_ressourcen": False}
+
+
+# -- Umzug von HACS (Issue #41) -------------------------------------------
+
+
+async def test_hacs_bestand_wird_nur_gelesen(
+    hass: HomeAssistant, sitzung_einpflanzen, hass_ws_client
+) -> None:
+    """haigs/hacs_bestand nennt Zustand je Repo und laesst HACS' Datei stehen."""
+    datei = Path(hass.config.config_dir) / ".storage" / "hacs.repositories"
+    datei.parent.mkdir(parents=True, exist_ok=True)
+    datei.write_text(
+        json.dumps(
+            {
+                "data": {
+                    "172733314": {
+                        "full_name": "hacs/integration",
+                        "category": "integration",
+                        "installed": True,
+                    },
+                    "101": {
+                        "full_name": "foo/ha-bar",
+                        "category": "integration",
+                        "installed": True,
+                        "version_installed": "1.2.3",
+                    },
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    vorher = datei.read_bytes()
+    await katalog_eintrag(hass, sitzung_einpflanzen)
+    client = await hass_ws_client(hass)
+
+    await client.send_json({"id": 2, "type": "haigs/hacs_bestand"})
+    mit = await client.receive_json()
+    assert mit["success"], mit
+    assert mit["result"]["hacs_da"] is True
+    assert mit["result"]["github_eintrag"] is True
+    zustaende = {r["full_name"]: r["zustand"] for r in mit["result"]["repos"]}
+    assert zustaende == {"foo/ha-bar": "bereit", "hacs/integration": "hacs_selbst"}
+
+    await client.send_json(
+        {"id": 3, "type": "haigs/hacs_uebernehmen", "ids": ["172733314"]}
+    )
+    nein = await client.receive_json()
+    assert nein["result"]["ergebnisse"][0]["code"] == "nicht_bereit"
+    assert datei.read_bytes() == vorher
+    datei.unlink()
+
+
+async def test_installation_parallel_einstellen(
+    hass: HomeAssistant, sitzung_einpflanzen
+) -> None:
+    """Issue #44: Voreinstellung der Reihe nach, parallel mit Grenze."""
+    eintrag, _ = await katalog_eintrag(hass, sitzung_einpflanzen)
+    hass.config_entries.async_update_entry(eintrag, options={CONF_ABSTAND_MINUTEN: 30})
+    await hass.async_block_till_done()
+
+    ergebnis = await menue_waehlen(hass, eintrag, "installation")
+    assert ergebnis["step_id"] == "installation"
+    vorgabe = ergebnis["data_schema"]({})
+    assert vorgabe["installation"] == "sequenziell"
+    assert vorgabe["parallel_max"] == 3
+    ergebnis = await hass.config_entries.options.async_configure(
+        ergebnis["flow_id"], {"installation": "parallel", "parallel_max": 5}
+    )
+    await hass.async_block_till_done()
+    assert ergebnis["type"] is FlowResultType.CREATE_ENTRY
+    assert eintrag.options == {
+        CONF_ABSTAND_MINUTEN: 30,
+        "installation": "parallel",
+        "parallel_max": 5,
+    }

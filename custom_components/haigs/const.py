@@ -44,6 +44,20 @@ CONF_ENTWICKLERMODUS = "entwicklermodus"
 #: ohne das Feld bleiben, wie sie waren. Die Oberflaechentexte folgen
 #: weiter der Sprache von Home Assistant (translations/).
 CONF_SPRACHE = "sprache"
+
+#: Option "Dashboard-Karten" (Issue #40): installierte Karten selbst in
+#: die Lovelace-Ressourcen eintragen. An ist die Voreinstellung, wie bei
+#: HACS.
+CONF_KARTEN_RESSOURCEN = "karten_ressourcen"
+
+#: Option "Installationen" (Issue #44): der Reihe nach (Voreinstellung)
+#: oder parallel mit hoechstens ``parallel_max`` gleichzeitig.
+CONF_INSTALLATION = "installation"
+CONF_PARALLEL_MAX = "parallel_max"
+INSTALLATION_SEQUENZIELL = "sequenziell"
+INSTALLATION_PARALLEL = "parallel"
+STANDARD_PARALLEL_MAX = 3
+PARALLEL_GRENZEN = (2, 10)
 SPRACHE_DEUTSCH = "de"
 SPRACHE_ENGLISCH = "en"
 SPRACHEN = (SPRACHE_DEUTSCH, SPRACHE_ENGLISCH)
@@ -142,7 +156,15 @@ def schema_aus_eingabe(host: str) -> str:
     return "http" if host.strip().lower().startswith("http://") else "https"
 
 
-def token_host_mit_schema(host: str, schema: str | None) -> str:
+#: Wohin das Token eines GitHub-Eintrags reist (Issue #38): nur zur API.
+#: github.com selbst bekommt es nie -- Release-Anhaenge werden von dort
+#: auf fremde Speicher-Hosts umgeleitet.
+GITHUB_TOKEN_HOST = "https://api.github.com"
+
+
+def token_host_mit_schema(
+    host: str, schema: str | None, anbieter: str | None = None
+) -> str:
     """Der token_host MIT Schema fuer den Forge-Klienten (Codex C03,
     Befund 5).
 
@@ -154,6 +176,8 @@ def token_host_mit_schema(host: str, schema: str | None) -> str:
     Eintraege ohne Schema-Feld bleiben bei https, wie sie es immer
     waren.
     """
+    if anbieter == "github":
+        return GITHUB_TOKEN_HOST
     return f"{schema or 'https'}://{host}"
 
 

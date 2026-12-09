@@ -23,6 +23,9 @@ Sieben Befehle, mehr braucht kein Laden:
 * ``haigs/hinzufuegen`` -- ein Fund aufnehmen (derselbe Weg wie der
   Dialog: Identitaet klaeren, Kategorie pruefen, Eintrag anlegen)
 * ``haigs/entfernen`` -- einen Eintrag aus der Liste nehmen
+* ``haigs/hacs_bestand`` -- was HACS installiert hat, nur gelesen (#41).
+* ``haigs/hacs_uebernehmen`` -- gewaehlte HACS-Repos aufnehmen und ihre
+  Ordner uebernehmen (#41).
 * ``haigs/deinstallieren`` -- Stufe M4b: die installierten Dateien
   wegnehmen, den verzeichneten Weg entlang. Home Assistants
   update-Entities kennen kein Uninstall -- deshalb ist das hier ein
@@ -44,6 +47,7 @@ der Bedienung.
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import voluptuous as vol
@@ -65,6 +69,7 @@ from .eintraege import (
     KategorieUnbekannt,
     NichtVorhanden,
 )
+from .hacs_umzug import BEREIT, lies_hacs, zustand
 from .lager import LagerFehler, _entity_id, zeile_aus_fund
 from .sichtbarkeit import anreichern
 
@@ -182,28 +187,12 @@ async def ws_eintraege(
     connection.send_result(msg["id"], await _liste(hass))
 
 
-@websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "haigs/erneuern"})
-@websocket_api.async_response
-async def ws_erneuern(
-    hass: HomeAssistant,
-    connection: ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Der frische Lauf: Aktualisierer herumdrehen, Lager neu fuellen.
+async def erneuern(hass: HomeAssistant) -> dict[str, Any]:
+    """Der gemeinsame Sofortlauf fuer Panel, WebSocket und HA-Service.
 
-    Das Panel ruft das, sobald jemand den Laden betritt -- die Liste
-    soll nicht am Takt haengen (der Minuten oder Stunden spaeter
-    schlaegt). Der Lauf ist zweigeteilt: zuerst der M5-Lauf je
-    Instanz (Stammdaten ueber die ID, Kern-Lauf, Reparaturen), dann
-    der volle Lauf des Lagers (Zeilen ueber die ID, Scan der ganzen
-    Instanz, Speichern und Ereignis). Instanzen ohne Aktualisierer
-    (leere Liste, nie eine update-Entity) bekommen ihren ersten --
-    :func:`hole_aktualisierer` legt ihn idempotent an.
-
-    Ein scheiternder Teil reisst die Antwort nicht um: die Instanz
-    steht mit Grund in ``gescheitert``, die Liste kommt trotzdem (aus
-    dem letzten erfolgreichen Stand des Lagers).
+    Erst die Aktualisierer jeder Instanz frisch pruefen, danach das
+    jeweilige Lager nachziehen. Ein Fehler einer Instanz reisst die
+    anderen nicht um; er steht unter ihrem Host in ``gescheitert``.
     """
     gescheitert: dict[str, str] = {}
     eintraege_karte: dict[str, Any] = hass.data.get(DOMAIN, {})
@@ -239,7 +228,19 @@ async def ws_erneuern(
 
     antwort = await _liste(hass)
     antwort["gescheitert"] = gescheitert
-    connection.send_result(msg["id"], antwort)
+    return antwort
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "haigs/erneuern"})
+@websocket_api.async_response
+async def ws_erneuern(
+    hass: HomeAssistant,
+    connection: ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Der frische Lauf aus der Oberflaeche."""
+    connection.send_result(msg["id"], await erneuern(hass))
 
 
 @websocket_api.require_admin
@@ -720,7 +721,137 @@ async def ws_installieren(
     )
 
 
+def _github_laufzeit(hass: HomeAssistant) -> Laufzeit | None:
+    """Der GitHub-Eintrag (HACS-Katalog und eigene GitHub-Repos, #38)."""
+    for laufzeit in _laufzeiten(hass).values():
+        if getattr(laufzeit.forge, "provider", "") == "github":
+            return laufzeit
+    return None
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "haigs/hacs_bestand"})
+@websocket_api.async_response
+async def ws_hacs_bestand(
+    hass: HomeAssistant,
+    connection: ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Was HACS installiert hat -- nur gelesen, nichts geaendert (#41)."""
+    repos = await hass.async_add_executor_job(lies_hacs, Path(hass.config.config_dir))
+    github = _github_laufzeit(hass)
+    vorhanden = (
+        {e.identitaet.provider_id for e in github.eintraege.alle()} if github else set()
+    )
+    connection.send_result(
+        msg["id"],
+        {
+            "hacs_da": repos is not None,
+            "github_eintrag": github is not None,
+            "repos": [
+                {**r.als_dict(), "zustand": zustand(r, vorhanden)} for r in repos or []
+            ],
+        },
+    )
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "haigs/hacs_uebernehmen",
+        vol.Required("ids"): [str],
+    }
+)
+@websocket_api.async_response
+async def ws_hacs_uebernehmen(
+    hass: HomeAssistant,
+    connection: ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Die gewaehlten HACS-Repositories aufnehmen und ihre Ordner uebernehmen.
+
+    Der Reihe nach, jedes fuer sich: ein Fehler bei einem Repository
+    haelt die anderen nicht auf, das Ergebnis nennt jedes einzeln. Die
+    Version, die HACS installiert hatte, wird wieder installiert; gibt
+    es sie bei HAIGS nicht (Commit statt Release, Katalog kennt nur die
+    neueste), kommt die neueste -- das Ergebnis sagt welche.
+    """
+    github = _github_laufzeit(hass)
+    if github is None:
+        connection.send_error(msg["id"], "github_fehlt", "kein GitHub-Eintrag")
+        return
+    repos = await hass.async_add_executor_job(lies_hacs, Path(hass.config.config_dir))
+    vorhanden = {e.identitaet.provider_id for e in github.eintraege.alle()}
+    nach_id = {r.anbieter_id: r for r in repos or []}
+    ergebnisse: list[dict[str, Any]] = []
+    for anbieter_id in msg["ids"]:
+        repo = nach_id.get(str(anbieter_id))
+        zeile: dict[str, Any] = {
+            "anbieter_id": str(anbieter_id),
+            "full_name": repo.full_name if repo else str(anbieter_id),
+            "ok": False,
+        }
+        ergebnisse.append(zeile)
+        if repo is None or zustand(repo, vorhanden) != BEREIT:
+            zeile["code"] = "nicht_bereit"
+            continue
+        try:
+            info = await github.forge.repository_nach_id(
+                repo.anbieter_id, pfad=repo.full_name
+            )
+        except ForgeFehler as fehler:
+            zeile["code"] = "forge_fehler"
+            zeile["text"] = str(fehler)
+            continue
+        identitaet = RepositoryIdentity(
+            provider=github.forge.provider,
+            host=github.forge.host,
+            provider_id=info.provider_id,
+            full_name=info.full_name,
+        )
+        try:
+            eintrag = await github.eintraege.hinzufuegen(identitaet, repo.kategorie)
+        except (BereitsVorhanden, KategorieUnbekannt) as fehler:
+            zeile["code"] = "nicht_bereit"
+            zeile["text"] = str(fehler)
+            continue
+        vorhanden.add(info.provider_id)
+        await hass.async_block_till_done()
+        lager = getattr(github, "lager", None)
+        if lager is not None:
+            await lager.zeile_hinzu(eintrag, info)
+        await _erster_fund(hass, github, eintrag, info.full_name)
+        entity = getattr(github, "update_entities", {}).get(eintrag.storage_key)
+        if entity is None:
+            zeile["code"] = "keine_entity"
+            continue
+        try:
+            try:
+                await entity.installiere(repo.version or None, uebernehmen=True)
+            except HomeAssistantError as fehler:
+                if fehler.translation_key != "version_unbekannt":
+                    raise
+                await entity.installiere(None, uebernehmen=True)
+        except HomeAssistantError as fehler:
+            zeile["code"] = fehler.translation_key or "installation_fehlgeschlagen"
+            zeile["platzhalter"] = fehler.translation_placeholders or {}
+            zeile["text"] = str(fehler)
+            continue
+        zeile["ok"] = True
+        zeile["version_hacs"] = repo.version
+        zeile["version"] = entity.installed_version
+        _LOGGER.info(
+            "Von HACS uebernommen: %s (HACS %s, jetzt %s)",
+            eintrag.anzeigename,
+            repo.version,
+            entity.installed_version,
+        )
+    connection.send_result(msg["id"], {"ergebnisse": ergebnisse})
+
+
 BEFEHLE = (
+    ws_hacs_bestand,
+    ws_hacs_uebernehmen,
     ws_eintraege,
     ws_erneuern,
     ws_entdecken,
