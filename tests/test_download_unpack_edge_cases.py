@@ -711,3 +711,63 @@ class TestBeschaffeArchiv:
         archiv, herkunft = await beschaffe_archiv(MockForge(), "test/repo", "v1.0.0")
         assert archiv == b"archiv-bytes"
         assert herkunft == "archiv"
+
+
+# ---------------------------------------------------- #45: Beispiel-Manifeste
+
+
+_SPATIAL = {
+    "domain": "spatial_hub",
+    "name": "Spatial Hub",
+    "version": "1.0.0",
+    "documentation": "https://x",
+    "codeowners": [],
+    "issue_tracker": "https://x",
+}
+
+
+def _beispiel(domain: str) -> bytes:
+    return json.dumps({"domain": domain, "name": domain, "version": "0.1.0"}).encode()
+
+
+class TestManifestNebenBeispielen:
+    """#45: echte Integration plus manifest.json unter examples/ (Spatial Hub)."""
+
+    def _archiv(self, *zusatz: str) -> bytes:
+        eintraege = {
+            "ha-spatial-hub-main/custom_components/spatial_hub/manifest.json": json.dumps(
+                _SPATIAL
+            ).encode(),
+            "ha-spatial-hub-main/custom_components/spatial_hub/__init__.py": b"",
+            "ha-spatial-hub-main/examples/provider_a/manifest.json": _beispiel(
+                "provider_a"
+            ),
+            "ha-spatial-hub-main/examples/provider_b/manifest.json": _beispiel(
+                "provider_b"
+            ),
+        }
+        for pfad in zusatz:
+            eintraege[pfad] = _beispiel(pfad.split("/")[-2])
+        return baue_zip(eintraege)
+
+    def test_domain_aus_custom_components(self):
+        from haigs.installation import _domain_aus_manifest
+
+        assert _domain_aus_manifest(self._archiv()) == "spatial_hub"
+
+    def test_installiert_die_echte_integration(self, tmp_path):
+        _installiere_sync(self._archiv(), "integration", "spatial_hub", tmp_path)
+        ziel = tmp_path / "custom_components" / "spatial_hub"
+        assert (ziel / "manifest.json").is_file()
+        assert (ziel / "__init__.py").is_file()
+        assert not (tmp_path / "custom_components" / "provider_a").exists()
+
+    def test_zwei_integrationen_bleiben_mehrdeutig(self):
+        from haigs.installation import _domain_aus_manifest
+
+        archiv = self._archiv(
+            "ha-spatial-hub-main/custom_components/zweite/manifest.json"
+        )
+        with pytest.raises(InstallationsFehler) as fehler:
+            _domain_aus_manifest(archiv)
+        assert fehler.value.schluessel == "manifest_fehlt"

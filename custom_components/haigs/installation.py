@@ -373,8 +373,26 @@ def _manifest_in_wurzel(namen: list[str]) -> bool:
     return any(n == _MANIFEST for n in namen)
 
 
+def _manifest_unter_custom_components(archiv: bytes) -> bytes | None:
+    """Die eine manifest.json unter ``custom_components/<ordner>/`` (#45).
+
+    Liegen im Archiv mehrere manifest.json -- etwa Beispiele unter
+    ``examples/`` neben der echten Integration --, zaehlt wie bei HACS
+    nur, was unter ``custom_components/`` liegt. Genau eine dort gewinnt;
+    keine oder mehrere bleiben mehrdeutig.
+    """
+    dort = [
+        roh
+        for ordner, roh in _manifest_ordner(archiv)
+        if len(teile := ordner.split("/")) >= 2 and teile[-2] == "custom_components"
+    ]
+    return dort[0] if len(dort) == 1 else None
+
+
 def _domain_aus_manifest(archiv: bytes) -> str:
     roh = lese_archiv_datei(archiv, _MANIFEST)
+    if roh is None:
+        roh = _manifest_unter_custom_components(archiv)
     if roh is None:
         raise InstallationsFehler(
             "die manifest.json fehlt im Archiv oder liegt mehrfach -- ohne "
